@@ -394,10 +394,6 @@ export default function Login() {
               <Building2 size={13} />
               {companyName}
             </span>
-            <button type="button" onClick={() => { setShowCompanySearch(true); setCompanyResolved(false); setError(""); }}
-              style={{ background: "none", border: "none", cursor: "pointer", fontSize: 12, color: "#aaa", padding: "4px 6px" }}>
-              Change
-            </button>
           </div>
 
           {/* Mobile role selector */}
