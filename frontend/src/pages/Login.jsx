@@ -229,13 +229,14 @@ export default function Login() {
   };
 
   useEffect(() => {
-    if (!isMobile || mobileRole !== "security" || !form.companyCode) return;
+    if (!isMobile || mobileRole !== "security" || !form.companyCode || !companyResolved) return;
     setGatesLoading(true);
+    setGates([]);
     getGates(form.companyCode)
       .then(r => { if (r.success && r.data?.length) setGates(r.data); })
       .catch(() => {})
       .finally(() => setGatesLoading(false));
-  }, [isMobile, mobileRole, form.companyCode]);
+  }, [isMobile, mobileRole, form.companyCode, companyResolved]);
 
   const onChange = e => {
     setError("");
