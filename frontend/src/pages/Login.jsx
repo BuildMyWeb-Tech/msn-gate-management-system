@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useResponsive } from "../hooks/useResponsive";
 import { loginUser, loginSecurity, getGates } from "../services/authService";
-import { Eye, EyeOff, AlertCircle, Shield, UserCog, ChevronRight, Building2, ArrowRight, LogIn, Users, Car, ClipboardList, Download, Share, Plus } from "lucide-react";
+import { Eye, EyeOff, AlertCircle, Shield, UserCog, ChevronRight, Building2, ArrowRight, LogIn, Users, Car, ClipboardList, Download, Share, Plus, RefreshCw } from "lucide-react";
 
 const RED = "#c0392b";
 const RED_DARK = "#a93226";
@@ -464,9 +464,21 @@ export default function Login() {
             {/* Gate selector — security only */}
             {isMobileSecurity && (
               <div style={{ marginBottom: 16 }}>
-                <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#555", marginBottom: 6, textTransform: "uppercase", letterSpacing: .5 }}>
-                  Gate <span style={{ color: RED }}>*</span>
-                </label>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
+                  <label style={{ fontSize: 12, fontWeight: 600, color: "#555", textTransform: "uppercase", letterSpacing: .5 }}>
+                    Gate <span style={{ color: RED }}>*</span>
+                  </label>
+                  <button type="button" onClick={() => {
+                    setGatesLoading(true);
+                    setGates([]);
+                    getGates(form.companyCode)
+                      .then(r => { if (r.success && r.data?.length) setGates(r.data); })
+                      .catch(() => {})
+                      .finally(() => setGatesLoading(false));
+                  }} style={{ background: "none", border: "none", cursor: "pointer", color: RED, fontSize: 12, fontWeight: 600, padding: "2px 4px", display: "flex", alignItems: "center", gap: 4 }}>
+                    <RefreshCw size={12} /> Refresh
+                  </button>
+                </div>
                 {gatesLoading ? (
                   <div style={{ ...inputStyle, color: "#aaa", display: "flex", alignItems: "center", gap: 8 }}>
                     <span className="spin-sm" />Loading gates...
