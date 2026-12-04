@@ -79,11 +79,24 @@ async function loginSecurity({ username, password, companyCode, gateId, gateName
 }
 
 // ── Gate list ─────────────────────────────────────────────────
-async function getGatesForLogin(companyCode) {
-  const info = await getCompanyByShortname(companyCode);
-  const companyId = info?.companyId || 0;
-  if (!companyId) return [];
-  const rows = await repo.getGatesForLogin(companyId);
+async function getGatesForLogin(companyCode, companyId) {
+  let resolvedId = Number(companyId) || 0;
+
+  // If a valid numeric companyId was passed directly, use it
+  if (!resolvedId) {
+    // Try treating companyCode itself as a numeric id
+    const asNum = Number(companyCode);
+    if (asNum > 0) {
+      resolvedId = asNum;
+    } else {
+      // Fall back to SP lookup by shortname
+      const info = await getCompanyByShortname(companyCode);
+      resolvedId = info?.companyId || 0;
+    }
+  }
+
+  if (!resolvedId) return [];
+  const rows = await repo.getGatesForLogin(resolvedId);
   return rows
     .filter(r => r.gateid || r.gname)
     .map(r => ({
@@ -101,8 +114,9 @@ async function getUserMenus(userId) {
 // SP returns: ServerName, UserName, PassCode, DBName, CustomerName, Url, UID
 async function getCompanyByShortname(shortname) {
   const row = await repo.getCompanyByShortname(shortname);
+  console.log("[getCompanyByShortname] shortname:", shortname, "row keys:", row ? Object.keys(row) : "null", "row:", JSON.stringify(row));
   if (!row) return null;
-  const companyId   = Number(row.UID ?? row.uid ?? 0);
+  const companyId   = Number(row.UID ?? row.uid ?? row.Uid ?? row.companyid ?? row.CompanyId ?? row.Companyid ?? row.id ?? row.Id ?? 0);
   const companyName = String(row.CustomerName ?? shortname);
   // SP now returns CustomerCode (e.g. KRGSolor, omtex, krg) as the login companyCode
   const companyCode = String(

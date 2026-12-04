@@ -38,8 +38,9 @@ exports.mobileLogin = async (req, res, next) => {
 exports.getGates = async (req, res, next) => {
   try {
     const companyCode = req.query.companyCode || "514670";
-    console.log("[getGates controller] companyCode:", companyCode);
-    const gates = await service.getGatesForLogin(companyCode);
+    const companyId   = req.query.companyId  || 0;
+    console.log("[getGates controller] companyCode:", companyCode, "companyId:", companyId);
+    const gates = await service.getGatesForLogin(companyCode, companyId);
     console.log("[getGates controller] returning gates:", JSON.stringify(gates));
     res.json({ success:true, data:gates });
   } catch(err) { next(err); }
