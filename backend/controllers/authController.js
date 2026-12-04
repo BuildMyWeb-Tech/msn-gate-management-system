@@ -46,6 +46,19 @@ exports.getGates = async (req, res, next) => {
   } catch(err) { next(err); }
 };
 
+// GET /api/auth/gates-raw?companyId=1  — debug: returns raw SP recordset
+exports.getGatesRaw = async (req, res, next) => {
+  try {
+    const { poolPromise, sql } = require("../database/sqlConnection");
+    const pool = await poolPromise;
+    const companyId = Number(req.query.companyId || 1);
+    const result = await pool.request()
+      .input("companyid", sql.Int, companyId)
+      .execute("PR_Get_ValidGates_forMobileLogin");
+    res.json({ rows: result.recordset, columns: result.recordset[0] ? Object.keys(result.recordset[0]) : [] });
+  } catch(err) { next(err); }
+};
+
 // GET /api/auth/company?shortname=msn
 exports.getCompanyByShortname = async (req, res, next) => {
   try {
