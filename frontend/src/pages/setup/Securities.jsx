@@ -72,6 +72,7 @@ function normalise(r) {
       hasFace,
       rawDescriptors,
       active:         Boolean(r.active ?? r.Active ?? true),
+      gateUid:        Number(r.GateUid ?? r.gateUid ?? r.gateuid ?? r.Gate_Uid ?? 0),
     };
   } catch(e) {
     console.error("[normalise] error:", e, r);
@@ -79,7 +80,7 @@ function normalise(r) {
   }
 }
 
-const EMPTY = { uid:0, scode:"", sname:"", gender:"", smobile1:"", smobile2:"", spassword:"", address1:"", address2:"", address3:"", address4:"", address5:"", photo:"", photoUrl:"", faceDescriptors:null, faceDescriptorsSaved:false, active:true };
+const EMPTY = { uid:0, scode:"", sname:"", gender:"", smobile1:"", smobile2:"", spassword:"", address1:"", address2:"", address3:"", address4:"", address5:"", photo:"", photoUrl:"", faceDescriptors:null, faceDescriptorsSaved:false, active:true, gateUid:0 };
 
 function getPhotoSrc(p) {
   if (!p) return null;
@@ -304,6 +305,7 @@ function FaceRegistrationModal({ onDone, onCancel, existingGuards = [] }) {
 
 export default function Securities() {
   const [rows,setRows]               = useState([]);
+  const [gateList,setGateList]       = useState([]);
   const [loading,setLoading]         = useState(true);
   const [toast,setToast]             = useState(null);
   const [showForm,setShowForm]       = useState(false);
@@ -322,13 +324,20 @@ export default function Securities() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const secRes = await api.get("/setup/securities");
-      const raw    = secRes.data?.data || [];
+      const [secRes, gateRes] = await Promise.all([
+        api.get("/setup/securities"),
+        api.get("/setup/gates").catch(() => ({ data: { data: [] } })),
+      ]);
+      const raw = secRes.data?.data || [];
       setRows(raw.map(r => {
-        const n        = normalise(r);
-        const faceStr  = (r.facedata ?? r.FaceData ?? r.Facedata ?? r.FACEDATA ?? "").toString().toLowerCase().trim();
+        const n       = normalise(r);
+        const faceStr = (r.facedata ?? r.FaceData ?? r.Facedata ?? r.FACEDATA ?? "").toString().toLowerCase().trim();
         return { ...n, hasFace: faceStr === "registered" };
       }));
+      const gates = (gateRes.data?.data || [])
+        .filter(g => g.uid && g.gname)
+        .map(g => ({ uid: Number(g.uid), name: g.gname, code: g.gcode }));
+      setGateList(gates);
     } catch(e) {
       console.error("[Securities load]", e);
       setToast({type:"error", msg:"Failed to load: " + (e.response?.data?.message || e.message)});
@@ -465,6 +474,7 @@ export default function Securities() {
         Address5:  form.address5||null,
         PhotoPath: photoPath,
         Active:    form.active!==false?1:0,
+        Gate_Uid:  Number(form.gateUid)||0,
         Companyid: 1,
         CreatedBy: 1,
         CreatedOn: localNow,
@@ -670,7 +680,16 @@ export default function Securities() {
                   {errors.smobile2 && <div className="form-error">{errors.smobile2}</div>}
                 </div>
               </div>
-              <div className="form-group"><label className="form-label">Password</label><input name="spassword" className="form-input" value={form.spassword} onChange={onChange} placeholder="Login password"/></div>
+              <div className="form-row">
+                <div className="form-group"><label className="form-label">Password</label><input name="spassword" className="form-input" value={form.spassword} onChange={onChange} placeholder="Login password"/></div>
+                <div className="form-group">
+                  <label className="form-label">Assigned Gate</label>
+                  <select name="gateUid" className="form-input" value={form.gateUid||0} onChange={e=>setForm(p=>({...p,gateUid:Number(e.target.value)}))}>
+                    <option value={0}>— None —</option>
+                    {gateList.map(g=><option key={g.uid} value={g.uid}>{g.name} ({g.code})</option>)}
+                  </select>
+                </div>
+              </div>
               <div style={{marginBottom:8,fontWeight:600,fontSize:12,color:"var(--text2)"}}>Address</div>
               {["address1","address2","address3","address4","address5"].map((f,i)=>(
                 <div className="form-group" key={f} style={{marginBottom:8}}><input name={f} className="form-input" value={form[f]||""} onChange={onChange} placeholder={`Address line ${i+1}`}/></div>

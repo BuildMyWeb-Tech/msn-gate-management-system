@@ -9,11 +9,11 @@ const RED = "#c0392b";
 const RED_DARK = "#a93226";
 
 const COMPANIES = [
-  { label: "KRG Power Solar",  companyCode: "KRGSolor" },
-  { label: "Amman Textiles Unit1", companyCode: "Amman1"  },
-  { label: "Suriya SPinners",      companyCode: "Amman2"  },
-  { label: "Om Textiles",      companyCode: "omtex"   },
-  { label: "KRG SOLAR",        companyCode: "krg"     },
+  { label: "KRG Power Solar",      companyCode: "KRGSolor", companyId: 1 },
+  { label: "Amman Textiles Unit1", companyCode: "Amman1",   companyId: 1 },
+  { label: "Suriya SPinners",      companyCode: "Amman2",   companyId: 2 },
+  { label: "Om Textiles",          companyCode: "omtex",    companyId: 3 },
+  { label: "KRG SOLAR",            companyCode: "krg",      companyId: 4 },
 ];
 
 /* ── Company search / type-to-find screen ───────────────────── */
@@ -170,7 +170,7 @@ export default function Login() {
   const { isMobile } = useResponsive();
 
   const [mobileRole, setMobileRole] = useState("security");
-  const [form, setForm] = useState({ username: "", password: "", companyCode: "514670", gateId: "", gateName: "" });
+  const [form, setForm] = useState({ username: "", password: "", companyCode: "", companyId: 0, gateId: "", gateName: "" });
   const [gates, setGates]               = useState([]);
   const [error, setError]               = useState("");
   const [loading, setLoading]           = useState(false);
@@ -222,7 +222,7 @@ export default function Login() {
   }, []);
 
   const handleSelectCompany = (company) => {
-    setForm(p => ({ ...p, companyCode: company.companyCode }));
+    setForm(p => ({ ...p, companyCode: company.companyCode, companyId: company.companyId || 0 }));
     setCompanyName(company.label);
     setCompanyResolved(true);
     setShowCompanySearch(false);
@@ -232,11 +232,11 @@ export default function Login() {
     if (!isMobile || mobileRole !== "security" || !form.companyCode || !companyResolved) return;
     setGatesLoading(true);
     setGates([]);
-    getGates(form.companyCode)
+    getGates(form.companyCode, form.companyId)
       .then(r => { if (r.success && r.data?.length) setGates(r.data); })
       .catch(() => {})
       .finally(() => setGatesLoading(false));
-  }, [isMobile, mobileRole, form.companyCode, companyResolved]);
+  }, [isMobile, mobileRole, form.companyCode, form.companyId, companyResolved]);
 
   const onChange = e => {
     setError("");
@@ -471,7 +471,7 @@ export default function Login() {
                   <button type="button" onClick={() => {
                     setGatesLoading(true);
                     setGates([]);
-                    getGates(form.companyCode)
+                    getGates(form.companyCode, form.companyId)
                       .then(r => { if (r.success && r.data?.length) setGates(r.data); })
                       .catch(() => {})
                       .finally(() => setGatesLoading(false));

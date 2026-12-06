@@ -37,8 +37,9 @@ exports.mobileLogin = async (req, res, next) => {
 // GET /api/auth/gates?companyCode=514670
 exports.getGates = async (req, res, next) => {
   try {
-    const companyCode = req.query.companyCode || "514670";
-    const companyId   = req.query.companyId  || 0;
+    const companyCode = req.query.companyCode || "";
+    // companyId can come from query param OR from the auth header (set by frontend api.js interceptor)
+    const companyId = req.query.companyId || req.headers["companyid"] || 0;
     console.log("[getGates controller] companyCode:", companyCode, "companyId:", companyId);
     const gates = await service.getGatesForLogin(companyCode, companyId);
     console.log("[getGates controller] returning gates:", JSON.stringify(gates));

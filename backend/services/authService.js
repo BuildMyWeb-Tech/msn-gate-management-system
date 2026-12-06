@@ -97,12 +97,13 @@ async function getGatesForLogin(companyCode, companyId) {
 
   if (!resolvedId) return [];
   const rows = await repo.getGatesForLogin(resolvedId);
+  console.log("[getGatesForLogin] companyId:", resolvedId, "row count:", rows.length, "sample:", JSON.stringify(rows[0]));
   return rows
-    .filter(r => r.gateid || r.gname)
+    .filter(r => (r.uid ?? r.Uid ?? r.gname ?? r.GName))
     .map(r => ({
-      id:   String(r.gateid ?? r.GateId ?? ""),
-      name: r.gname ?? r.GateName ?? "",
-      code: r.gcode ?? r.GateCode ?? "",
+      id:   String(r.uid   ?? r.Uid   ?? r.GateId ?? r.gateid ?? ""),
+      name: r.gname ?? r.GName ?? r.GateName ?? r.gatename ?? "",
+      code: r.gcode ?? r.GCode ?? r.GateCode ?? r.gatecode ?? "",
     }));
 }
 

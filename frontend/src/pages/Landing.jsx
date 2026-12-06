@@ -353,10 +353,72 @@ export default function Landing() {
     },
     footer: {
       borderTop: `1px solid ${BORDER}`,
-      padding: "2rem 0",
-      textAlign: "center",
+      background: "#030b18",
+      padding: "3.5rem 0 0",
       color: TEXT_MUTED,
       fontSize: "0.85rem",
+    },
+    footerGrid: {
+      display: "grid",
+      gridTemplateColumns: "2fr 1fr 1fr 1fr",
+      gap: "2.5rem",
+      paddingBottom: "3rem",
+    },
+    footerBrand: {
+      display: "flex",
+      flexDirection: "column",
+      gap: "0.75rem",
+    },
+    footerLogo: {
+      display: "flex",
+      alignItems: "center",
+      gap: "0.6rem",
+    },
+    footerLogoText: {
+      fontWeight: 800,
+      fontSize: "1.2rem",
+      color: TEXT_MAIN,
+      letterSpacing: "-0.02em",
+    },
+    footerDesc: {
+      fontSize: "0.88rem",
+      color: TEXT_MUTED,
+      lineHeight: 1.65,
+      maxWidth: 280,
+    },
+    footerTagline: {
+      fontSize: "0.82rem",
+      color: PRIMARY,
+      fontWeight: 600,
+    },
+    footerCol: {
+      display: "flex",
+      flexDirection: "column",
+      gap: "0.75rem",
+    },
+    footerColHead: {
+      fontWeight: 700,
+      fontSize: "0.78rem",
+      textTransform: "uppercase",
+      letterSpacing: "0.08em",
+      color: TEXT_MAIN,
+      marginBottom: "0.25rem",
+    },
+    footerLink: {
+      color: TEXT_MUTED,
+      textDecoration: "none",
+      fontSize: "0.88rem",
+      transition: "color 0.15s",
+      cursor: "pointer",
+    },
+    footerBottom: {
+      borderTop: `1px solid ${BORDER}`,
+      padding: "1.25rem 0",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      fontSize: "0.82rem",
+      color: TEXT_MUTED,
     },
     mobileMenu: {
       background: "rgba(6,14,32,0.98)",
@@ -611,7 +673,47 @@ export default function Landing() {
       {/* Footer */}
       <footer style={s.footer}>
         <div style={s.container}>
-          <p>© {new Date().getFullYear()} MSN Infotech. All rights reserved. · MSN Gate Management System</p>
+          <div style={s.footerGrid}>
+            {/* Brand column */}
+            <div style={s.footerBrand}>
+              <div style={s.footerLogo}>
+                <div style={{ width:36, height:36, borderRadius:8, background:`linear-gradient(135deg,${PRIMARY_DIM},${PRIMARY_DARK})`, display:"flex", alignItems:"center", justifyContent:"center", fontWeight:900, color:"#fff", fontSize:16 }}>M</div>
+                <span style={s.footerLogoText}>MSN Gate</span>
+              </div>
+              <p style={s.footerDesc}>Automated gate and security management system designed for multi-site enterprises across diverse industries.</p>
+              <span style={s.footerTagline}>Secure your gates with precision.</span>
+            </div>
+
+            {/* Platform column */}
+            <div style={s.footerCol}>
+              <div style={s.footerColHead}>Platform</div>
+              {["Overview","Gate Monitoring","Visitor Management","Security Patrol","Reports"].map(l=>(
+                <span key={l} style={s.footerLink}>{l}</span>
+              ))}
+            </div>
+
+            {/* Modules column */}
+            <div style={s.footerCol}>
+              <div style={s.footerColHead}>Modules</div>
+              {["Gate Management","Visitor Logs","Patrol Tracking","Vehicle Control","User Management"].map(l=>(
+                <span key={l} style={s.footerLink}>{l}</span>
+              ))}
+            </div>
+
+            {/* Core Values column */}
+            <div style={s.footerCol}>
+              <div style={s.footerColHead}>Core Values</div>
+              {["Security","Precision","Efficiency","Compliance","Reliability"].map(l=>(
+                <span key={l} style={s.footerLink}>{l}</span>
+              ))}
+            </div>
+          </div>
+
+          {/* Bottom bar */}
+          <div style={s.footerBottom}>
+            <span>© {new Date().getFullYear()} MSN Infotech. All rights reserved.</span>
+            <span>Official Website: <a href="https://www.msninfotec.com" target="_blank" rel="noopener noreferrer" style={{ color: PRIMARY, textDecoration:"none" }}>www.msninfotec.com ↗</a></span>
+          </div>
         </div>
       </footer>
     </div>

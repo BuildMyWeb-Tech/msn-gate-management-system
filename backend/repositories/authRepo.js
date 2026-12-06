@@ -22,12 +22,14 @@ async function validateSecurityLogin({ username, password, companyCode }) {
   return result.recordset || [];
 }
 
-// Gate list — PR_Get_ValidGates_forMobileLogin
+// Gate list — PR_Get_GeneralMData_ForFrontgrid (tag=1, gtypemuid=2 for gates)
 async function getGatesForLogin(companyId) {
   const pool = await poolPromise;
   const result = await pool.request()
+    .input("tag",       sql.Int, 1)
     .input("companyid", sql.Int, Number(companyId))
-    .execute("PR_Get_ValidGates_forMobileLogin");
+    .input("gtypemuid", sql.Int, 2)
+    .execute("PR_Get_GeneralMData_ForFrontgrid");
   return result.recordset || [];
 }
 
