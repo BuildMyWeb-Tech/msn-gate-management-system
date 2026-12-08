@@ -594,7 +594,7 @@ export default function Landing() {
           <div style={s.sectionHead}>
             <span style={s.eyebrow}>MSN Products</span>
             <h2 style={s.h2}>
-              Part of the <span style={s.gradient}>MSN Infotech Suite</span>
+              Part of the <span style={s.gradient}>MSN Infotec Suite</span>
             </h2>
             <p style={s.sectionSubP}>
               MSN Gate works seamlessly alongside MSN PayRoll and other MSN products for a fully
@@ -605,7 +605,6 @@ export default function Landing() {
             {[
               { name: "MSN PayRoll", desc: "Payroll & Attendance", color: "#bd9dff" },
               { name: "MSN Gate", desc: "Gate & Security", color: "#4ade80", active: true },
-              { name: "MSN ERP", desc: "Enterprise Resource", color: "#60a5fa" },
             ].map((p) => (
               <div
                 key={p.name}
@@ -619,7 +618,7 @@ export default function Landing() {
                 }}
               >
                 <div style={{ fontSize: "2rem", marginBottom: "0.75rem" }}>
-                  {p.name === "MSN PayRoll" ? "💼" : p.name === "MSN Gate" ? "🏗️" : "📦"}
+                  {p.name === "MSN PayRoll" ? "💼" : "🏗️"}
                 </div>
                 <div style={{ fontFamily: "'Manrope', sans-serif", fontWeight: 700, color: p.color, marginBottom: "0.35rem" }}>
                   {p.name}
@@ -711,7 +710,7 @@ export default function Landing() {
 
           {/* Bottom bar */}
           <div style={s.footerBottom}>
-            <span>© {new Date().getFullYear()} MSN Infotech. All rights reserved.</span>
+            <span>© {new Date().getFullYear()} MSN Infotec. All rights reserved.</span>
             <span>Official Website: <a href="https://www.msninfotec.com" target="_blank" rel="noopener noreferrer" style={{ color: PRIMARY, textDecoration:"none" }}>www.msninfotec.com ↗</a></span>
           </div>
         </div>

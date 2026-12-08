@@ -18,6 +18,11 @@ import CompVehicles from "./pages/setup/CompVehicles";
 import PatrolPlan      from "./pages/setup/PatrolPlan";
 import SecurityPatrol  from "./pages/patrol/SecurityPatrol";
 
+function ExternalRedirect({ to }) {
+  React.useEffect(() => { window.location.replace(to); }, [to]);
+  return null;
+}
+
 function ComingSoon({ title }) {
   return (
     <div style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",minHeight:300,gap:12}}>
@@ -52,8 +57,10 @@ function PublicRoute({ children }) {
 function AppRoutes() {
   return (
     <Routes>
-      {/* Public landing page */}
-      <Route path="/" element={<Landing/>}/>
+      {/* Root redirects to main company website */}
+      <Route path="/" element={<ExternalRedirect to="https://msninfotec.com"/>}/>
+      {/* Keep landing accessible at /home */}
+      <Route path="/home" element={<Landing/>}/>
 
       {/* Auth pages */}
       <Route path="/login" element={<PublicRoute><Login/></PublicRoute>}/>
@@ -79,7 +86,7 @@ function AppRoutes() {
         <Route path="/users"                 element={<ComingSoon title="User Management"/>}/>
       </Route>
 
-      <Route path="*" element={<Navigate to="/" replace/>}/>
+      <Route path="*" element={<Navigate to="/login" replace/>}/>
     </Routes>
   );
 }
