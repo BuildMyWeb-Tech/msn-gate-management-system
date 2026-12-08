@@ -10,8 +10,8 @@ const RED_DARK = "#a93226";
 
 const COMPANIES = [
   { label: "KRG Power Solar",      companyCode: "KRGSolor", companyId: 1 },
-  { label: "Amman Textiles Unit1", companyCode: "Amman1",   companyId: 1 },
-  { label: "Suriya SPinners",      companyCode: "Amman2",   companyId: 2 },
+  { label: "Amman Textiles Unit1", companyCode: "Amman1",   companyId: 2 },
+  { label: "Suriya SPinners",      companyCode: "Amman2",   companyId: 3 },
   { label: "Om Textiles",          companyCode: "omtex",    companyId: 3 },
   { label: "KRG SOLAR",            companyCode: "krg",      companyId: 4 },
 ];
