@@ -604,13 +604,13 @@ export default function Landing() {
           <div style={{ display: "flex", gap: "1.5rem", justifyContent: "center", flexWrap: "wrap" }}>
             {[
               { name: "MSN PayRoll", desc: "Payroll & Attendance", color: "#bd9dff" },
-              { name: "MSN Gate", desc: "Gate & Security", color: "#4ade80", active: true },
+              { name: "MSN Gate", desc: "Gate & Security", color: "#4ade80" },
             ].map((p) => (
               <div
                 key={p.name}
                 style={{
-                  background: p.active ? "rgba(74,222,128,0.08)" : "rgba(20,31,56,0.5)",
-                  border: `1px solid ${p.active ? "rgba(74,222,128,0.3)" : BORDER}`,
+                  background: "rgba(20,31,56,0.5)",
+                  border: `1px solid ${BORDER}`,
                   borderRadius: "1rem",
                   padding: "2rem",
                   width: 220,
@@ -624,23 +624,6 @@ export default function Landing() {
                   {p.name}
                 </div>
                 <div style={{ fontSize: "0.82rem", color: TEXT_MUTED }}>{p.desc}</div>
-                {p.active && (
-                  <div
-                    style={{
-                      marginTop: "0.75rem",
-                      display: "inline-block",
-                      background: "rgba(74,222,128,0.15)",
-                      border: "1px solid rgba(74,222,128,0.3)",
-                      borderRadius: 9999,
-                      padding: "0.2rem 0.75rem",
-                      fontSize: "0.72rem",
-                      color: "#4ade80",
-                      fontWeight: 600,
-                    }}
-                  >
-                    Current App
-                  </div>
-                )}
               </div>
             ))}
           </div>
