@@ -12,7 +12,7 @@ function normaliseGrid(r) {
     patrolPoints: Number(r.PatrolPoints ?? r.patrolpoints ?? 0),
     duration:     r.Duration ?? r.duration ?? "—",
     gate:         r.Gate ?? r.gate ?? r.GateName ?? r.gatename ?? "",
-    startBy:      Number(r.Startby ?? r.startby ?? r.StartBy ?? 0),
+    startBy:      Number(r.duration1 ?? r.Startby ?? r.startby ?? r.StartBy ?? r.StartEvery ?? 0),
     gateUid:      Number(r.GateUid ?? r.gateuid ?? r.Gateuid ?? 0),
   };
 }
