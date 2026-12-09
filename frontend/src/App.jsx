@@ -57,9 +57,8 @@ function PublicRoute({ children }) {
 function AppRoutes() {
   return (
     <Routes>
-      {/* Root redirects to main company website */}
-      <Route path="/" element={<ExternalRedirect to="https://msninfotec.com"/>}/>
-      {/* Keep landing accessible at /home */}
+      {/* Gate landing page at root */}
+      <Route path="/" element={<Landing/>}/>
       <Route path="/home" element={<Landing/>}/>
 
       {/* Auth pages */}
