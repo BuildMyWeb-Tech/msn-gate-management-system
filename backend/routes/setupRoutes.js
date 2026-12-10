@@ -79,7 +79,10 @@ router.post("/securities", gmsProtect, async (req, res, next) => {
   try {
     const { json } = req.body;
     if (!json) return res.status(400).json({ success:false, message:"json body required" });
-    const row = await repo.iudSecurity(json);
+    const parsed = JSON.parse(json);
+    parsed.Companyid = getCompanyId(req);
+    parsed.CreatedBy = getUserId(req);
+    const row = await repo.iudSecurity(JSON.stringify(parsed));
     res.json({ success:true, message:row?.ResponseMessage??"Saved" });
   } catch(err) { next(err); }
 });
