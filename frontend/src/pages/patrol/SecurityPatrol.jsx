@@ -550,20 +550,23 @@ function PatrolSession({ session, onBack, setToast }) {
       .then(r => {
         const raw = (r.data?.data || []).filter(p => {
           const msg = String(p.ResponseMessage ?? p.responseMessage ?? "").toLowerCase();
-          return !msg.includes("no data") && !msg.includes("not found") && (p.uid ?? p.Uid ?? p.PlanMUid);
+          if (msg.includes("no data") || msg.includes("not found")) return false;
+          return true; // keep all valid rows; uid=0 plans are edge case but don't block
         });
-        // Filter by gateId if possible (SP returns GateUid column); fall back to show all
-        const gateId = session.gateId || 0;
-        const filtered = gateId
-          ? raw.filter(p => {
-              const pGate = Number(p.GateUid ?? p.gateuid ?? p.Gateuid ?? 0);
-              return pGate === 0 || pGate === gateId;
-            })
-          : raw;
+        // Filter by gateId if possible; fall back to show all if no match
+        const gateId = Number(session.gateId) || 0;
+        let filtered = raw;
+        if (gateId) {
+          const byGate = raw.filter(p => {
+            const pGate = Number(p.GateUid ?? p.gateuid ?? p.Gateuid ?? 0);
+            return pGate === 0 || pGate === gateId;
+          });
+          filtered = byGate.length > 0 ? byGate : raw; // fall back to all if no gate match
+        }
         setPlanList(filtered.map(p => ({
           uid:  Number(p.uid ?? p.Uid ?? p.PlanMUid ?? 0),
           name: p.PlanName ?? p.planname ?? p.planName ?? "",
-        })));
+        })).filter(p => p.uid > 0));
       })
       .catch(() => {});
   }, [session.gateId]);

@@ -44,6 +44,7 @@ async function getPatrolSessions({ date, gateUid, companyId }) {
     patrolId:     r.PatrolID,
     securityName: r.Scurity,
     gateName:     r.Gate,
+    gateId:       Number(r.GateUid ?? r.gateuid ?? r.Gateuid ?? r.GateId ?? r.gateid ?? 0) || null,
     startTime:    r.Start,
     endTime:      r.Endd ?? null,
   }));

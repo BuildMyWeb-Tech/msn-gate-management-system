@@ -194,9 +194,9 @@ function FaceRegistrationModal({ onDone, onCancel, existingGuards = [] }) {
                 guard.descriptors.map(ref => faceapi.euclideanDistance(cap, ref))
               )
             );
-            return minDist < 0.6;
+            return minDist < 0.55;
           });
-          if (match) { setDuplicateGuard(match); setCapturing(false); return; }
+          if (match) { setDuplicateGuard({ ...match, _newCaptured: newCaptured }); setCapturing(false); return; }
         }
         onDone(newCaptured);
       }
@@ -213,23 +213,26 @@ function FaceRegistrationModal({ onDone, onCancel, existingGuards = [] }) {
     setRetryKey(k => k+1);
   };
 
-  // Duplicate face error screen
+  // Duplicate face warning screen — allow override
   if (duplicateGuard) {
     return (
       <div style={{ position:"fixed", inset:0, zIndex:600, background:"rgba(0,0,0,0.92)", display:"flex", alignItems:"center", justifyContent:"center", padding:16 }}>
         <div style={{ background:"var(--surface)", border:"1px solid var(--border)", borderRadius:"var(--radius)", width:"min(400px,96vw)", padding:28, textAlign:"center" }}>
           <div style={{ fontSize:40, marginBottom:12 }}>⚠️</div>
-          <div style={{ fontWeight:700, fontSize:16, color:"#ef4444", marginBottom:8 }}>Face Already Registered</div>
+          <div style={{ fontWeight:700, fontSize:16, color:"#f59e0b", marginBottom:8 }}>Similar Face Detected</div>
           <div style={{ fontSize:13, color:"var(--text2)", marginBottom:6 }}>
-            This face matches an existing guard:
+            This face looks similar to an existing guard:
           </div>
-          <div style={{ fontWeight:700, fontSize:15, color:"var(--text)", background:"var(--surface2)", border:"1px solid var(--border)", borderRadius:"var(--radius-sm)", padding:"10px 16px", marginBottom:20 }}>
+          <div style={{ fontWeight:700, fontSize:15, color:"var(--text)", background:"var(--surface2)", border:"1px solid var(--border)", borderRadius:"var(--radius-sm)", padding:"10px 16px", marginBottom:12 }}>
             {duplicateGuard.sname || "Unknown"}{duplicateGuard.scode ? ` (${duplicateGuard.scode})` : ""}
           </div>
           <div style={{ fontSize:12, color:"var(--text2)", marginBottom:20 }}>
-            Each guard must have a unique face. Please use a different person or update the existing guard's record.
+            If this is a different person, tap "Register Anyway". Otherwise tap "Try Again" to re-capture.
           </div>
-          <button onClick={doRetry} style={{ width:"100%", padding:"11px 0", background:"var(--accent)", color:"#000", border:"none", borderRadius:"var(--radius-sm)", fontSize:13, fontWeight:700, cursor:"pointer", marginBottom:8 }}>
+          <button onClick={() => { onDone(duplicateGuard._newCaptured); }} style={{ width:"100%", padding:"11px 0", background:"var(--accent)", color:"#000", border:"none", borderRadius:"var(--radius-sm)", fontSize:13, fontWeight:700, cursor:"pointer", marginBottom:8 }}>
+            Register Anyway
+          </button>
+          <button onClick={doRetry} style={{ width:"100%", padding:"9px 0", background:"none", color:"var(--text)", border:"1px solid var(--border)", borderRadius:"var(--radius-sm)", fontSize:12, cursor:"pointer", marginBottom:6 }}>
             Try Again
           </button>
           <button onClick={onCancel} style={{ width:"100%", padding:"9px 0", background:"none", color:"var(--text2)", border:"1px solid var(--border)", borderRadius:"var(--radius-sm)", fontSize:12, cursor:"pointer" }}>
