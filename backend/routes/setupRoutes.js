@@ -83,6 +83,10 @@ router.post("/securities", gmsProtect, async (req, res, next) => {
     parsed.Companyid = getCompanyId(req);
     parsed.CreatedBy = getUserId(req);
     const row = await repo.iudSecurity(JSON.stringify(parsed));
+    const code = row?.ResponseCode ?? row?.responsecode ?? row?.Responsecode ?? 101;
+    if (Number(code) !== 101) {
+      return res.status(400).json({ success:false, message: row?.ResponseMessage ?? "Save failed" });
+    }
     res.json({ success:true, message:row?.ResponseMessage??"Saved" });
   } catch(err) { next(err); }
 });
