@@ -189,12 +189,12 @@ function FaceRegistrationModal({ onDone, onCancel, existingGuards = [] }) {
         if (existingGuards.length > 0) {
           const match = existingGuards.find(guard => {
             if (!guard.descriptors?.length) return false;
-            const minDist = Math.min(
-              ...newCaptured.flatMap(cap =>
-                guard.descriptors.map(ref => faceapi.euclideanDistance(cap, ref))
-              )
+            // Average of per-frame minimums — needs consistent similarity, not just one lucky frame
+            const perFrameMins = newCaptured.map(cap =>
+              Math.min(...guard.descriptors.map(ref => faceapi.euclideanDistance(cap, ref)))
             );
-            return minDist < 0.55;
+            const avgDist = perFrameMins.reduce((a, b) => a + b, 0) / perFrameMins.length;
+            return avgDist < 0.45;
           });
           if (match) { setDuplicateGuard({ ...match, _newCaptured: newCaptured }); setCapturing(false); return; }
         }
