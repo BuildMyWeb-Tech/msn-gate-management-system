@@ -72,7 +72,7 @@ function normalise(r) {
       hasFace,
       rawDescriptors,
       active:         Boolean(r.active ?? r.Active ?? true),
-      gateUid:        Number(r.GateUid ?? r.gateUid ?? r.gateuid ?? r.Gate_Uid ?? 0),
+      gateUid:        Number(r.gate_uid ?? r.GateUid ?? r.gateUid ?? r.gateuid ?? r.Gate_Uid ?? 0),
     };
   } catch(e) {
     console.error("[normalise] error:", e, r);
