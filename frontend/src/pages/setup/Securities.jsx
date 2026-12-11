@@ -503,7 +503,8 @@ export default function Securities() {
       }
 
       setToast({type:"success",msg:form.uid?"Security updated":"Security added"});
-      closeForm(); load();
+      closeForm();
+      setTimeout(() => load(), 800);
     } catch(err){ setToast({type:"error",msg:err.response?.data?.message||"Failed"}); }
     finally{setSaving(false);}
   };
