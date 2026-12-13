@@ -68,12 +68,11 @@ export default function VisitorForm() {
   }, [isMobile, user?.gateId]);
 
   useEffect(() => {
-    if (isMobile) return;
-    const base = import.meta.env.VITE_API_URL || "/api";
-    fetch(`${base}/auth/gates?companyCode=514670`, {
-      headers: { userid:"1", companyid:"1", gateid:"0", devicetype:"web" }
-    }).then(r => r.json()).then(r => { if (r.data) setGates(r.data); }).catch(() => {});
-  }, [isMobile]);
+    if (isMobile || !user?.companyCode) return;
+    import("../../services/authService").then(({ getGates }) =>
+      getGates(user.companyCode, user.companyId).then(r => { if (r.data) setGates(r.data); }).catch(() => {})
+    );
+  }, [isMobile, user?.companyCode, user?.companyId]);
 
   useEffect(() => {
     if (!isEdit) return;
@@ -173,6 +172,7 @@ export default function VisitorForm() {
     }
     // Photo required: either new base64 captured or existing Cloudinary URL
     if (!form.photo && !form.photoUrl) e.photo = "Photo is required";
+    if (!isMobile && gates.length > 0 && !form.gateUid) e.gateUid = "Please select a gate";
     return e;
   };
 
@@ -334,12 +334,15 @@ export default function VisitorForm() {
             <span className="card-title"><UserCheck size={16}/>{isEdit ? "Edit" : "New"} Visitor</span>
             {!isMobile && gates.length > 0 && (
               <div style={{ display:"flex", alignItems:"center", gap:8, marginLeft:"auto" }}>
-                <label style={{ fontSize:12, color:"var(--text2)", fontWeight:600 }}>Gate</label>
-                <select name="gateUid" className="form-input" style={{ width:150 }}
-                  value={form.gateUid || ""} onChange={onChange}>
-                  <option value="">— Select Gate —</option>
-                  {gates.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
-                </select>
+                <label style={{ fontSize:12, color:"var(--text2)", fontWeight:600 }}>Gate <span style={{color:"var(--danger)"}}>*</span></label>
+                <div>
+                  <select name="gateUid" className={`form-input${errors.gateUid ? " input-error" : ""}`} style={{ width:150 }}
+                    value={form.gateUid || ""} onChange={onChange}>
+                    <option value="">— Select Gate —</option>
+                    {gates.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
+                  </select>
+                  {errors.gateUid && <div className="field-error">{errors.gateUid}</div>}
+                </div>
               </div>
             )}
           </div>

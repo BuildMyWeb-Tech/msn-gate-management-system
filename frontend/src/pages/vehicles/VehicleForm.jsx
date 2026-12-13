@@ -29,6 +29,7 @@ export default function VehicleForm() {
 
   const [form,setForm]           = useState(EMPTY);
   const [errors,setErrors]       = useState({});
+  const [gates,setGates]         = useState([]);
   const [saving,setSaving]       = useState(false);
   const [uploading,setUploading] = useState(false);
   const [loading,setLoading]     = useState(isEdit);
@@ -40,6 +41,12 @@ export default function VehicleForm() {
 
   useEffect(()=>{ setShowPhoto(!isMobile); },[isMobile]);
   useEffect(()=>{ if(isMobile&&user?.gateId) setForm(p=>({...p,gateUid:user.gateId})); },[isMobile,user?.gateId]);
+  useEffect(()=>{
+    if(isMobile||!user?.companyCode) return;
+    import("../../services/authService").then(({getGates})=>
+      getGates(user.companyCode,user.companyId).then(r=>{if(r.data)setGates(r.data);}).catch(()=>{})
+    );
+  },[isMobile,user?.companyCode,user?.companyId]);
 
   useEffect(()=>{
     if(!isEdit)return;
@@ -99,6 +106,7 @@ export default function VehicleForm() {
     if(!form.mobile.trim())    e.mobile="Mobile is required";
     else if(!isValidMobile(form.mobile)) e.mobile="Enter valid 10-digit mobile";
     if(!form.photo&&!form.photoUrl) e.photo="Photo is required";
+    if(!isMobile&&gates.length>0&&!form.gateUid) e.gateUid="Please select a gate";
     return e;
   };
 
@@ -184,7 +192,22 @@ export default function VehicleForm() {
 
       <div style={{display:"grid",gridTemplateColumns:isMobile?"1fr":"1fr 200px",gap:16,alignItems:"start"}}>
         <div className="card">
-          <div className="card-header"><span className="card-title"><Car size={16}/>{isEdit?"Edit":"New"} Vehicle</span></div>
+          <div className="card-header">
+            <span className="card-title"><Car size={16}/>{isEdit?"Edit":"New"} Vehicle</span>
+            {!isMobile&&gates.length>0&&(
+              <div style={{display:"flex",alignItems:"center",gap:8,marginLeft:"auto"}}>
+                <label style={{fontSize:12,color:"var(--text2)",fontWeight:600}}>Gate <span style={{color:"var(--danger)"}}>*</span></label>
+                <div>
+                  <select name="gateUid" className={`form-input${errors.gateUid?" input-error":""}`} style={{width:150}}
+                    value={form.gateUid||""} onChange={e=>setForm(p=>({...p,gateUid:Number(e.target.value)}))}>
+                    <option value="">— Select Gate —</option>
+                    {gates.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}
+                  </select>
+                  {errors.gateUid&&<div className="field-error">{errors.gateUid}</div>}
+                </div>
+              </div>
+            )}
+          </div>
 
           {/* Vehicle No — with QR scan button on mobile */}
           <div className="form-row">
