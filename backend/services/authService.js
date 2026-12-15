@@ -6,7 +6,11 @@ const JWT_EXPIRES = process.env.JWT_EXPIRES || "8h";
 
 // ── Desktop login ─────────────────────────────────────────────
 async function loginUser({ username, password, companyCode, companyId: passedCompanyId }) {
-  const rows = await repo.validateUserLogin({ username, password, companyId: passedCompanyId });
+  // Look up the company UID from PRW_GetDBDetails — this is what PR_Validate_UserLogin expects
+  const companyRow = await repo.getCompanyByShortname(companyCode).catch(() => null);
+  const companyUid = Number(companyRow?.UID ?? companyRow?.uid ?? companyRow?.Uid ?? 0) || Number(passedCompanyId) || 1;
+  console.log("[loginUser] companyCode:", companyCode, "companyUid:", companyUid);
+  const rows = await repo.validateUserLogin({ username, password, companyId: companyUid });
   const row  = rows.find(r => r.ResponseCode === 100 || r.ResponseCode === 101 || r.userid || r.Userid);
   if (!row || (row.ResponseCode && row.ResponseCode > 101)) {
     throw Object.assign(new Error(row?.ResponseMessage || "Invalid credentials"), { status:401 });
