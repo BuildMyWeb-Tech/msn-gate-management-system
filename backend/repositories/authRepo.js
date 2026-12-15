@@ -1,12 +1,12 @@
 const { poolPromise, sql } = require("../database/sqlConnection");
 
 // Desktop login — PR_Validate_UserLogin
-async function validateUserLogin({ username, password, companyCode }) {
+async function validateUserLogin({ username, password, companyId }) {
   const pool = await poolPromise;
   const result = await pool.request()
-    .input("username",    sql.VarChar(100), username)
-    .input("password",    sql.VarChar(100), password)
-    .input("companycode", sql.VarChar(50),  String(companyCode))
+    .input("username",   sql.VarChar(100), username)
+    .input("password",   sql.VarChar(100), password)
+    .input("companyid",  sql.Int,          Number(companyId) || 1)
     .execute("PR_Validate_UserLogin");
   return result.recordset || [];
 }

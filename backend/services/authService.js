@@ -6,7 +6,7 @@ const JWT_EXPIRES = process.env.JWT_EXPIRES || "8h";
 
 // ── Desktop login ─────────────────────────────────────────────
 async function loginUser({ username, password, companyCode, companyId: passedCompanyId }) {
-  const rows = await repo.validateUserLogin({ username, password, companyCode });
+  const rows = await repo.validateUserLogin({ username, password, companyId: passedCompanyId });
   const row  = rows.find(r => r.ResponseCode === 100 || r.ResponseCode === 101 || r.userid || r.Userid);
   if (!row || (row.ResponseCode && row.ResponseCode > 101)) {
     throw Object.assign(new Error(row?.ResponseMessage || "Invalid credentials"), { status:401 });
