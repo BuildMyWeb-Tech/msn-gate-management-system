@@ -51,12 +51,12 @@ async function getAppUserMenus(userId) {
   return result.recordset || [];
 }
 
-// Company lookup by shortname — PRW_GetDBDetails
+// Company lookup by shortname — PR_get_CustomerData
 async function getCompanyByShortname(shortname) {
   const pool = await poolPromise;
   const result = await pool.request()
-    .input("cname", sql.NVarChar(20), String(shortname))
-    .execute("PRW_GetDBDetails");
+    .input("code", sql.NVarChar(50), String(shortname))
+    .execute("PR_get_CustomerData");
   return result.recordset?.[0] ?? null;
 }
 

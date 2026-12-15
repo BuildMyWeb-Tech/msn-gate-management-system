@@ -6,9 +6,9 @@ const JWT_EXPIRES = process.env.JWT_EXPIRES || "8h";
 
 // ── Desktop login ─────────────────────────────────────────────
 async function loginUser({ username, password, companyCode, companyId: passedCompanyId }) {
-  // Look up the company UID from PRW_GetDBDetails — this is what PR_Validate_UserLogin expects
+  // Look up company using PR_get_CustomerData — returns Companyid (int) for PR_Validate_UserLogin
   const companyRow = await repo.getCompanyByShortname(companyCode).catch(() => null);
-  const companyUid = Number(companyRow?.UID ?? companyRow?.uid ?? companyRow?.Uid ?? 0) || Number(passedCompanyId) || 1;
+  const companyUid = Number(companyRow?.Companyid ?? companyRow?.companyid ?? companyRow?.CompanyId ?? 0) || Number(passedCompanyId) || 1;
   console.log("[loginUser] companyCode:", companyCode, "companyUid:", companyUid);
   const rows = await repo.validateUserLogin({ username, password, companyId: companyUid });
   const row  = rows.find(r => r.ResponseCode === 100 || r.ResponseCode === 101 || r.userid || r.Userid);
@@ -121,7 +121,7 @@ async function getCompanyByShortname(shortname) {
   const row = await repo.getCompanyByShortname(shortname);
   console.log("[getCompanyByShortname] shortname:", shortname, "row keys:", row ? Object.keys(row) : "null", "row:", JSON.stringify(row));
   if (!row) return null;
-  const companyId   = Number(row.UID ?? row.uid ?? row.Uid ?? row.companyid ?? row.CompanyId ?? row.Companyid ?? row.id ?? row.Id ?? 0);
+  const companyId   = Number(row.Companyid ?? row.companyid ?? row.CompanyId ?? row.UID ?? row.uid ?? row.Uid ?? row.id ?? row.Id ?? 0);
   const companyName = String(row.CustomerName ?? shortname);
   // SP now returns CustomerCode (e.g. KRGSolor, omtex, krg) as the login companyCode
   const companyCode = String(
