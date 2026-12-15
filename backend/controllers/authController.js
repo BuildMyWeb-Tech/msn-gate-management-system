@@ -3,13 +3,14 @@ const service = require("../services/authService");
 // POST /api/auth/login — desktop login
 exports.login = async (req, res, next) => {
   try {
-    const { username, password, companyCode } = req.body;
+    const { username, password, companyCode, companyId } = req.body;
     if (!username || !password) {
       return res.status(400).json({ success:false, message:"Username and password required" });
     }
     const data = await service.loginUser({
       username, password,
       companyCode: String(companyCode || "514670"),
+      companyId: Number(companyId) || 0,
     });
     res.json({ success:true, data });
   } catch(err) { next(err); }
@@ -20,7 +21,7 @@ exports.mobileLogin = async (req, res, next) => {
   try {
     console.log("[mobileLogin] Content-Type:", req.headers["content-type"]);
     console.log("[mobileLogin] req.body:", JSON.stringify(req.body));
-    const { username, password, companyCode, gateId, gateName } = req.body || {};
+    const { username, password, companyCode, companyId, gateId, gateName } = req.body || {};
     if (!username || !password) {
       return res.status(400).json({ success:false, message:"Username and password required", received: req.body });
     }
@@ -28,6 +29,7 @@ exports.mobileLogin = async (req, res, next) => {
     const data = await service.loginSecurity({
       username, password,
       companyCode: String(companyCode || "514670"),
+      companyId: Number(companyId) || 0,
       gateId, gateName,
     });
     res.json({ success:true, data });

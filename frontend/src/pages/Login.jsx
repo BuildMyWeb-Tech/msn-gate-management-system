@@ -260,7 +260,7 @@ export default function Login() {
     try {
       let res;
       if (isMobileSecurity) {
-        res = await loginSecurity({ username: form.username.trim(), password: form.password, companyCode: form.companyCode, gateId: Number(form.gateId), gateName: form.gateName });
+        res = await loginSecurity({ username: form.username.trim(), password: form.password, companyCode: form.companyCode, companyId: form.companyId, gateId: Number(form.gateId), gateName: form.gateName });
       } else {
         res = await loginUser({ username: form.username.trim(), password: form.password, companyCode: form.companyCode, companyId: form.companyId });
       }

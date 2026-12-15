@@ -26,8 +26,11 @@ async function loginUser({ username, password, companyCode, companyId: passedCom
 }
 
 // ── Mobile login (security guard) ────────────────────────────
-async function loginSecurity({ username, password, companyCode, gateId, gateName }) {
-  const rows = await repo.validateSecurityLogin({ username, password, companyCode });
+async function loginSecurity({ username, password, companyCode, companyId: passedCompanyId, gateId, gateName }) {
+  const companyRow = await repo.getCompanyByShortname(companyCode).catch(() => null);
+  const companyId  = Number(companyRow?.Companyid ?? companyRow?.companyid ?? companyRow?.CompanyId ?? 0) || Number(passedCompanyId) || 1;
+  console.log("[loginSecurity] companyCode:", companyCode, "companyId:", companyId);
+  const rows = await repo.validateSecurityLogin({ username, password, companyId });
 
   // Accept ResponseCode 100 or 101 as success
   const row = rows.find(r => r.ResponseCode === 100 || r.ResponseCode === 101);

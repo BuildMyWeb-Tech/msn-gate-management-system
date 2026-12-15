@@ -12,12 +12,12 @@ async function validateUserLogin({ username, password, companyId }) {
 }
 
 // Mobile login — PR_AppValidate_SecurityLogin
-async function validateSecurityLogin({ username, password, companyCode }) {
+async function validateSecurityLogin({ username, password, companyId }) {
   const pool = await poolPromise;
   const result = await pool.request()
-    .input("UserName",    sql.NVarChar(50),  String(username))
-    .input("Password",    sql.NVarChar(50),  String(password))
-    .input("companycode", sql.NVarChar(100), String(companyCode))
+    .input("UserName",  sql.NVarChar(50), String(username))
+    .input("Password",  sql.NVarChar(50), String(password))
+    .input("companyid", sql.Int,          Number(companyId) || 1)
     .execute("PR_AppValidate_SecurityLogin");
   return result.recordset || [];
 }
