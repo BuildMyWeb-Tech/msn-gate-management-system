@@ -41,8 +41,9 @@ async function loginSecurity({ username, password, companyCode, companyId: passe
     throw Object.assign(new Error(msg), { status:401 });
   }
 
-  const userId    = Number(row.Userid ?? row.userid ?? row.UserId ?? 0);
-  const companyId = Number(row.companyid ?? row.Companyid ?? 1);
+  const userId = Number(row.Userid ?? row.userid ?? row.UserId ?? 0);
+  // Use SP-returned companyid if available, else fall back to looked-up companyId
+  const finalCompanyId = Number(row.companyid ?? row.Companyid ?? 0) || companyId;
   // Get security guard's name from SP
   const sname     = row.Sname ?? row.sname ?? row.SName ?? null;
 
@@ -67,7 +68,7 @@ async function loginSecurity({ username, password, companyCode, companyId: passe
     .filter(r => r.menuname);
 
   const token = jwt.sign(
-    { userId, companyId, gateId: Number(gateId)||0, loginType:"mobile" },
+    { userId, companyId: finalCompanyId, gateId: Number(gateId)||0, loginType:"mobile" },
     JWT_SECRET,
     { expiresIn: JWT_EXPIRES }
   );
@@ -75,7 +76,7 @@ async function loginSecurity({ username, password, companyCode, companyId: passe
   return {
     token,
     userId,
-    companyId,
+    companyId: finalCompanyId,
     userName:     sname || username,
     securityCode: username,  // SCode used to log in (e.g. "S002") — used for photo lookup
     gateId:    Number(gateId) || 0,
