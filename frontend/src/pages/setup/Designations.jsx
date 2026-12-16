@@ -82,7 +82,7 @@ export default function Designations() {
                 <input name="name" className={`form-input ${errors.name?"err":""}`} value={form.name} onChange={onChange} placeholder="e.g. Manager"/>
                 {errors.name&&<div className="form-error">{errors.name}</div>}
               </div>
-              <div className="form-group"><label className="form-label">Short Name</label><input name="shortName" className="form-input" value={form.shortName} onChange={onChange} placeholder="MGR"/></div>
+              <div className="form-group"><label className="form-label">Password</label><input name="shortName" type="password" className="form-input" value={form.shortName} onChange={onChange} placeholder="Password"/></div>
             </div>
             <div style={{padding:"12px 20px",borderTop:"1px solid var(--border)",display:"flex",gap:8,justifyContent:"flex-end"}}>
               <button className="btn btn-ghost" onClick={()=>setModal(null)}>Cancel</button>
@@ -111,14 +111,14 @@ export default function Designations() {
         <div className="empty-state"><div className="empty-icon"><Building2 size={22}/></div><h3>No designations</h3></div>
       ):(
         <div className="table-wrap"><table>
-          <thead><tr><th style={{width:50}}>#</th><th>Code</th><th>Designation Name</th><th>Short Name</th><th style={{width:100}}>Action</th></tr></thead>
+          <thead><tr><th style={{width:50}}>#</th><th>Code</th><th>Designation Name</th><th>Password</th><th style={{width:100}}>Action</th></tr></thead>
           <tbody>
             {filtered.map((row,i)=>(
               <tr key={row.uid??i} onMouseEnter={e=>e.currentTarget.style.background="var(--surface2)"} onMouseLeave={e=>e.currentTarget.style.background=""}>
                 <td className="td-muted" style={{textAlign:"center"}}>{row.serialNo||i+1}</td>
                 <td className="td-muted">{row.code||"—"}</td>
                 <td style={{fontWeight:600}}>{row.name||"—"}</td>
-                <td className="td-muted">{row.shortName||"—"}</td>
+                <td className="td-muted">{row.shortName ? "••••••" : "—"}</td>
                 <td><div style={{display:"flex",gap:4}}>
                   <button className="btn btn-ghost btn-xs" onClick={()=>openEdit(row)}><Pencil size={11}/> Edit</button>
                   <button className="btn btn-ghost-danger btn-xs" onClick={()=>onDelete(row)}><Trash2 size={11}/></button>
