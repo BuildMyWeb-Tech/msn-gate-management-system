@@ -336,7 +336,7 @@ export default function Securities() {
         const n       = normalise(r);
         const faceStr = (r.facedata ?? r.FaceData ?? r.Facedata ?? r.FACEDATA ?? "").toString().toLowerCase().trim();
         return { ...n, hasFace: faceStr === "registered" };
-      }));
+      }).filter(r => r.uid > 0));
       const gates = (gateRes.data?.data || [])
         .filter(g => g.uid && g.gname)
         .map(g => ({ uid: Number(g.uid), name: g.gname, code: g.gcode }));

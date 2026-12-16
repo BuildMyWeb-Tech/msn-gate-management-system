@@ -342,7 +342,7 @@ export default function VisitorList() {
 
   const load = useCallback(async () => {
     setLoading(true);
-    try { const r=await getVisitors(date,gateId); setRows(r.data||[]); }
+    try { const r=await getVisitors(date,gateId); setRows((r.data||[]).filter(x=>x.uid>0)); }
     catch { setToast({type:"error",msg:"Failed to load visitors"}); }
     finally { setLoading(false); }
   }, [date, gateId]);
