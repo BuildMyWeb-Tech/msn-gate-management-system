@@ -29,7 +29,7 @@ export default function Gates() {
 
   const load = useCallback(async () => {
     setLoading(true);
-    try { const r=await api.get("/setup/gates"); setRows((r.data?.data||[]).map(normalise)); }
+    try { const r=await api.get("/setup/gates"); setRows((r.data?.data||[]).map(normalise).filter(x=>x.uid>0)); }
     catch { setToast({type:"error",msg:"Failed to load gates"}); }
     finally { setLoading(false); }
   },[]);

@@ -29,7 +29,7 @@ export default function Designations() {
 
   const load = useCallback(async () => {
     setLoading(true);
-    try { const r=await api.get("/setup/designations"); setRows((r.data?.data||[]).map(normalise)); }
+    try { const r=await api.get("/setup/designations"); setRows((r.data?.data||[]).map(normalise).filter(x=>x.uid>0)); }
     catch { setToast({type:"error",msg:"Failed to load"}); }
     finally { setLoading(false); }
   },[]);

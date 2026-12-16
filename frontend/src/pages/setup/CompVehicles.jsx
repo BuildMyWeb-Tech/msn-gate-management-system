@@ -113,7 +113,7 @@ export default function CompVehicles() {
 
   const load = useCallback(async ()=>{
     setLoading(true);
-    try{ const r=await api.get("/comp-vehicles"); setRows(r.data?.data||[]); }
+    try{ const r=await api.get("/comp-vehicles"); setRows((r.data?.data||[]).filter(x=>x.uid>0)); }
     catch{ setToast({type:"error",msg:"Failed to load"}); }
     finally{ setLoading(false); }
   },[]);
