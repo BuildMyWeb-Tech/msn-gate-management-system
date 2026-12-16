@@ -31,7 +31,7 @@ export default function GeneralMaster({
 
   const load = useCallback(async () => {
     setLoading(true);
-    try { const r = await api.get(`/setup/${typeKey}?tag=${tab}`); setRows(r.data?.data || []); }
+    try { const r = await api.get(`/setup/${typeKey}?tag=${tab}`); setRows((r.data?.data || []).filter(x => x.uid > 0)); }
     catch { setToast({ type: "error", msg: "Failed to load data" }); }
     finally { setLoading(false); }
   }, [typeKey, tab]);

@@ -103,7 +103,7 @@ export default function PatrolPoints() {
     setLoading(true);
     try {
       const r = await api.get("/setup/patrol-points");
-      setRows((r.data?.data || []).map(normalise));
+      setRows((r.data?.data || []).map(normalise).filter(x => x.uid > 0));
     } catch { setToast({type:"error", msg:"Failed to load patrol points"}); }
     finally { setLoading(false); }
   }, []);
