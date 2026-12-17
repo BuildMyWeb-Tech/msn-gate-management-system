@@ -12,7 +12,7 @@ import SortableHeader from "../../components/SortableHeader";
 import BottomNav from "../../components/BottomNav";
 import {
   Plus, Search, RefreshCw, LogOut, Pencil,
-  Users, Trash2, LayoutDashboard, X, Save, Eye,
+  Users, Trash2, LayoutDashboard, X, Save, Eye, Printer,
 } from "lucide-react";
 
 // ── Photo helpers — module level so all components can use ───
@@ -311,10 +311,76 @@ function MobileRowDrawer({ row, onClose, onSave, onOut, saving }) {
             {saving?<><span className="spin-sm" style={{borderColor:"rgba(0,0,0,.25)",borderTopColor:"#000"}}/>Saving...</>:<><Save size={14}/>Save</>}
           </button>
           {!isAlreadyOut&&<button className="btn btn-danger" onClick={()=>onOut(row)} style={{padding:"10px 12px",fontSize:12}}><LogOut size={13}/>Save Out Time</button>}
+          <button className="btn btn-ghost" onClick={()=>printVisitorPass(row,null)} style={{padding:"10px 12px",fontSize:12}}><Printer size={13}/></button>
         </div>
       </div>
     </>
   );
+}
+
+// ── Visitor Pass print ────────────────────────────────────────
+function printVisitorPass(row, companyName) {
+  const photoSrc = getPhotoSrc(row.photo);
+  const fmt = dt => {
+    if (!dt) return "—";
+    const d = new Date(dt);
+    return d.toLocaleDateString("en-IN", { day:"2-digit", month:"2-digit", year:"numeric" }) +
+      " " + d.toLocaleTimeString("en-IN", { hour:"2-digit", minute:"2-digit", hour12:true });
+  };
+  const idLabel = row.idType ? `${row.idType} No` : "ID Proof";
+  const html = `<!DOCTYPE html><html><head><meta charset="utf-8"/>
+<title>Visitor Pass</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:Arial,sans-serif;background:#fff;color:#000;}
+  .pass{width:360px;margin:20px auto;border:2px solid #000;font-size:13px;}
+  .hdr{padding:10px 12px;text-align:center;border-bottom:2px solid #000;}
+  .hdr h2{font-size:18px;font-weight:700;margin-bottom:2px;}
+  .hdr p{font-size:11px;color:#333;}
+  .title{text-align:center;padding:8px;font-size:15px;font-weight:700;border-bottom:1px solid #000;}
+  .photo-row{display:flex;align-items:flex-start;padding:12px;gap:12px;border-bottom:1px solid #000;}
+  .photo-box{width:110px;height:120px;border:1px solid #ccc;overflow:hidden;flex-shrink:0;background:#f5f5f5;display:flex;align-items:center;justify-content:center;}
+  .photo-box img{width:100%;height:100%;object-fit:cover;}
+  .photo-box .initials{font-size:28px;font-weight:700;color:#aaa;}
+  .pass-no{margin-left:auto;text-align:center;}
+  .pass-no .num{font-size:36px;font-weight:700;border:2px solid #000;padding:4px 14px;display:inline-block;}
+  .pass-no .lbl{font-size:11px;font-weight:600;margin-top:4px;}
+  .fields{padding:10px 12px;border-bottom:1px solid #000;}
+  .field{display:flex;padding:5px 0;border-bottom:1px dotted #ddd;}
+  .field:last-child{border-bottom:none;}
+  .field .lbl{font-weight:700;min-width:130px;font-size:12px;}
+  .field .val{font-size:12px;color:#111;}
+  .sig{display:flex;justify-content:space-between;padding:16px 20px 8px;}
+  .sig-box{text-align:center;width:130px;}
+  .sig-box .line{border-top:1px solid #000;margin-top:30px;padding-top:4px;font-size:11px;font-weight:600;}
+  @media print{body{margin:0;}button{display:none!important;}}
+</style></head><body>
+<div class="pass">
+  <div class="hdr"><h2>${companyName||"Gate Management"}</h2></div>
+  <div class="title">Visitor Pass</div>
+  <div class="photo-row">
+    <div class="photo-box">${photoSrc?`<img src="${photoSrc}" alt="photo"/>`:`<span class="initials">${(row.name||"V").slice(0,2).toUpperCase()}</span>`}</div>
+    <div class="pass-no"><div class="num">${row.uid||""}</div><div class="lbl">Pass No</div></div>
+  </div>
+  <div class="fields">
+    <div class="field"><span class="lbl">Visitor Name</span><span class="val">${row.name||"—"}</span></div>
+    <div class="field"><span class="lbl">Visitor Company</span><span class="val">${row.company||"—"}</span></div>
+    <div class="field"><span class="lbl">Contact No</span><span class="val">${row.mobile||"—"}</span></div>
+    <div class="field"><span class="lbl">${idLabel}</span><span class="val">${row.idNumber||"—"}</span></div>
+    <div class="field"><span class="lbl">Whom to Meet</span><span class="val">${row.toMeet||"—"}</span></div>
+    <div class="field"><span class="lbl">Purpose of Visit</span><span class="val">${row.notes||row.visitorType||"—"}</span></div>
+    <div class="field"><span class="lbl">Date &amp; Time</span><span class="val">In: ${fmt(row.inTime)}&nbsp;&nbsp;Out: ${fmt(row.outTime)}</span></div>
+  </div>
+  <div class="sig">
+    <div class="sig-box"><div class="line">Visitor Signature</div></div>
+    <div class="sig-box"><div class="line">Employee Signature</div></div>
+  </div>
+</div>
+<script>window.onload=()=>window.print();</script>
+</body></html>`;
+  const w = window.open("", "_blank", "width=440,height=720");
+  w.document.write(html);
+  w.document.close();
 }
 
 // ── Main component ────────────────────────────────────────────
@@ -538,6 +604,7 @@ export default function VisitorList() {
                       ) : (
                         <div style={{display:"flex",gap:3}}>
                           <button className="btn btn-ghost btn-xs" onClick={()=>setViewRow(row)}><Eye size={11}/> View</button>
+                          <button className="btn btn-ghost btn-xs" onClick={()=>printVisitorPass(row,user?.companyName)}><Printer size={11}/> Print</button>
                           {canUpdate&&<button className="btn btn-ghost btn-xs" onClick={()=>navigate(`/visitors/edit/${row.uid}`)}><Pencil size={11}/> Edit</button>}
                           {!isOut&&canUpdate&&<button className="btn btn-primary btn-xs" onClick={()=>handleOut(row)}><LogOut size={11}/> Out</button>}
                           {canDelete&&<button className="btn btn-ghost-danger btn-xs" onClick={()=>handleDelete(row.uid)}><Trash2 size={11}/></button>}
