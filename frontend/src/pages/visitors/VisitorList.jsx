@@ -168,7 +168,7 @@ function ViewDrawer({ row, onClose }) {
 }
 
 // ── MobileRowDrawer — outside component ──────────────────────
-function MobileRowDrawer({ row, onClose, onSave, onOut, saving }) {
+function MobileRowDrawer({ row, onClose, onSave, onOut, saving, companyName }) {
   const [form,setForm]       = useState({...row});
   const [errors,setErrors]   = useState({});
   const [idAlert,setIdAlert] = useState("");
@@ -311,7 +311,7 @@ function MobileRowDrawer({ row, onClose, onSave, onOut, saving }) {
             {saving?<><span className="spin-sm" style={{borderColor:"rgba(0,0,0,.25)",borderTopColor:"#000"}}/>Saving...</>:<><Save size={14}/>Save</>}
           </button>
           {!isAlreadyOut&&<button className="btn btn-danger" onClick={()=>onOut(row)} style={{padding:"10px 12px",fontSize:12}}><LogOut size={13}/>Save Out Time</button>}
-          <button className="btn btn-ghost" onClick={()=>printVisitorPass(row,null)} style={{padding:"10px 12px",fontSize:12}}><Printer size={13}/></button>
+          <button className="btn btn-ghost" onClick={()=>printVisitorPass(row,companyName)} style={{padding:"10px 12px",fontSize:12}}><Printer size={13}/></button>
         </div>
       </div>
     </>
@@ -596,11 +596,18 @@ export default function VisitorList() {
                     {/* Actions — Eye always visible, others desktop only */}
                     <td onClick={e=>e.stopPropagation()} style={{padding:isMobile?"4px 2px":undefined}}>
                       {isMobile ? (
-                        <button className="btn btn-ghost btn-xs"
-                          onClick={()=>setViewRow(row)}
-                          style={{padding:"4px 6px",minWidth:28}}>
-                          <Eye size={14}/>
-                        </button>
+                        <div style={{display:"flex",gap:4}}>
+                          <button className="btn btn-ghost btn-xs"
+                            onClick={()=>setViewRow(row)}
+                            style={{padding:"4px 6px",minWidth:28}}>
+                            <Eye size={14}/>
+                          </button>
+                          <button className="btn btn-ghost btn-xs"
+                            onClick={()=>printVisitorPass(row,user?.companyName)}
+                            style={{padding:"4px 6px",minWidth:28}}>
+                            <Printer size={14}/>
+                          </button>
+                        </div>
                       ) : (
                         <div style={{display:"flex",gap:3}}>
                           <button className="btn btn-ghost btn-xs" onClick={()=>setViewRow(row)}><Eye size={11}/> View</button>
@@ -621,7 +628,7 @@ export default function VisitorList() {
 
       {isMobile&&activeRow&&(
         <MobileRowDrawer row={activeRow} onClose={()=>setActiveRow(null)}
-          onSave={handleDrawerSave} onOut={handleOut} saving={saving}/>
+          onSave={handleDrawerSave} onOut={handleOut} saving={saving} companyName={user?.companyName}/>
       )}
       {viewRow&&<ViewDrawer row={viewRow} onClose={()=>setViewRow(null)}/>}
       {isMobile&&<BottomNav/>}

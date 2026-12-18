@@ -252,6 +252,9 @@ input, select, textarea { font-family: inherit; }
   .card-header  { padding-bottom: 10px; margin-bottom: 10px; }
   .toolbar      { padding: 10px; gap: 8px; margin-bottom: 8px; }
   .page-hdr     { margin-bottom: 8px; }
+  .compact-form .form-group { margin-bottom: 6px; }
+  .compact-form .form-row   { gap: 0; }
+  .compact-form .form-label { margin-bottom: 3px; }
   .table-wrap table td { padding: 8px 6px; }
   .table-wrap table th { padding: 7px 6px; }
 }

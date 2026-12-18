@@ -8,7 +8,7 @@ import {
 import { uploadVisitorPhoto } from "../../services/photoService";
 import Toast from "../../components/Toast";
 import {
-  ArrowLeft, Camera, LogOut, Save, UserCheck, Search, ChevronUp, X, Upload
+  ArrowLeft, Camera, LogOut, Save, UserCheck, Search, X, Upload
 } from "lucide-react";
 
 const ID_TYPES    = ["Aadhar", "PAN", "Others"];
@@ -325,12 +325,26 @@ export default function VisitorForm() {
 
       <div className="page-hdr">
         <div className="page-hdr-left"><h1>{isEdit ? "Edit Visitor" : "New Visitor"}</h1></div>
-        <button className="btn btn-ghost" onClick={() => navigate("/visitors")}><ArrowLeft size={15}/> Back</button>
+        <div style={{ display:"flex", alignItems:"center", gap:8 }}>
+          {isMobile && (
+            <button className="btn btn-ghost"
+              style={{ padding:"6px 10px", borderColor: errors.photo ? "var(--red)" : "", color: errors.photo ? "var(--red)" : "" }}
+              onClick={() => { const next = !showPhoto; setShowPhoto(next); if (next && !cameraOn && !photoSrc) openCam(); }}>
+              <Camera size={15}/> {photoSrc ? "Photo" : "Add Photo"}
+            </button>
+          )}
+          <button className="btn btn-ghost" onClick={() => navigate("/visitors")}><ArrowLeft size={15}/> Back</button>
+        </div>
       </div>
 
       <div style={{ display:"grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 220px", gap:16, alignItems:"start" }}>
-        <div className="card">
-          <div className="card-header" style={{ flexWrap:"wrap", gap:8 }}>
+        <div className={`card${isMobile ? " compact-form" : ""}`}>
+          {isMobile && showPhoto && (
+            <div style={{ marginBottom:8 }}>
+              <PhotoSection/>
+            </div>
+          )}
+          <div className="card-header" style={{ flexWrap:"wrap", gap:8, display: isMobile ? "none" : undefined }}>
             <span className="card-title"><UserCheck size={16}/>{isEdit ? "Edit" : "New"} Visitor</span>
             {!isMobile && gates.length > 0 && (
               <div style={{ display:"flex", alignItems:"center", gap:8, marginLeft:"auto" }}>
@@ -445,31 +459,6 @@ export default function VisitorForm() {
             </div>
           </div>
 
-          {/* Mobile: photo section */}
-          {isMobile && (
-            <div style={{ marginTop:8 }}>
-              {!showPhoto ? (
-                <button className="btn btn-ghost"
-                  style={{ width:"100%", justifyContent:"center",
-                    borderColor: errors.photo ? "var(--red)" : "",
-                    color: errors.photo ? "var(--red)" : "" }}
-                  onClick={() => { setShowPhoto(true); if (!cameraOn && !photoSrc) openCam(); }}>
-                  <Camera size={15}/>
-                  {photoSrc ? "View / Retake Photo" : `Add Photo${errors.photo?" (Required)":""}`}
-                </button>
-              ) : (
-                <div>
-                  <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:8 }}>
-                    <label className="form-label" style={{ margin:0 }}>
-                      Photo <span className="req">*</span>
-                    </label>
-                    {!cameraOn && <button className="modal-close" onClick={() => setShowPhoto(false)}><ChevronUp size={16}/></button>}
-                  </div>
-                  <PhotoSection/>
-                </div>
-              )}
-            </div>
-          )}
         </div>
 
         {/* Desktop photo panel */}
