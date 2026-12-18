@@ -329,13 +329,14 @@ function printVisitorPass(row, companyName) {
   };
   const idLabel = row.idType ? `${row.idType} No` : "ID Proof";
   const html = `<!DOCTYPE html><html><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>Visitor Pass</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;}
   body{font-family:Arial,sans-serif;background:#fff;color:#000;}
   @page{size:58mm 75mm;margin:0;}
-  html,body{width:58mm;}
-  .pass{width:58mm;margin:0;border:1px solid #000;font-size:9px;}
+  html,body{width:100%;margin:0;padding:0;}
+  .pass{width:100%;margin:0;border:1px solid #000;font-size:9px;}
   .hdr{padding:4px 6px;text-align:center;border-bottom:2px solid #000;}
   .hdr h2{font-size:12px;font-weight:700;}
   .hdr p{font-size:11px;color:#333;}
