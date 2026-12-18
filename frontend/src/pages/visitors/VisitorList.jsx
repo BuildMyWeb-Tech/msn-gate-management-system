@@ -333,26 +333,28 @@ function printVisitorPass(row, companyName) {
 <style>
   *{margin:0;padding:0;box-sizing:border-box;}
   body{font-family:Arial,sans-serif;background:#fff;color:#000;}
-  .pass{width:360px;margin:20px auto;border:2px solid #000;font-size:13px;}
-  .hdr{padding:10px 12px;text-align:center;border-bottom:2px solid #000;}
-  .hdr h2{font-size:18px;font-weight:700;margin-bottom:2px;}
+  @page{size:58mm 75mm;margin:0;}
+  html,body{width:58mm;}
+  .pass{width:58mm;margin:0;border:1px solid #000;font-size:9px;}
+  .hdr{padding:4px 6px;text-align:center;border-bottom:2px solid #000;}
+  .hdr h2{font-size:12px;font-weight:700;}
   .hdr p{font-size:11px;color:#333;}
-  .title{text-align:center;padding:8px;font-size:15px;font-weight:700;border-bottom:1px solid #000;}
-  .photo-row{display:flex;align-items:flex-start;padding:12px;gap:12px;border-bottom:1px solid #000;}
-  .photo-box{width:110px;height:120px;border:1px solid #ccc;overflow:hidden;flex-shrink:0;background:#f5f5f5;display:flex;align-items:center;justify-content:center;}
+  .title{text-align:center;padding:3px;font-size:10px;font-weight:700;border-bottom:1px solid #000;}
+  .photo-row{display:flex;align-items:flex-start;padding:4px 6px;gap:6px;border-bottom:1px solid #000;}
+  .photo-box{width:60px;height:65px;border:1px solid #ccc;overflow:hidden;flex-shrink:0;background:#f5f5f5;display:flex;align-items:center;justify-content:center;}
   .photo-box img{width:100%;height:100%;object-fit:cover;}
-  .photo-box .initials{font-size:28px;font-weight:700;color:#aaa;}
+  .photo-box .initials{font-size:18px;font-weight:700;color:#aaa;}
   .pass-no{margin-left:auto;text-align:center;}
-  .pass-no .num{font-size:36px;font-weight:700;border:2px solid #000;padding:4px 14px;display:inline-block;}
-  .pass-no .lbl{font-size:11px;font-weight:600;margin-top:4px;}
-  .fields{padding:10px 12px;border-bottom:1px solid #000;}
-  .field{display:flex;padding:5px 0;border-bottom:1px dotted #ddd;}
+  .pass-no .num{font-size:18px;font-weight:700;border:1px solid #000;padding:2px 6px;display:inline-block;}
+  .pass-no .lbl{font-size:8px;font-weight:600;margin-top:2px;}
+  .fields{padding:3px 6px;border-bottom:1px solid #000;}
+  .field{display:flex;padding:1.5px 0;border-bottom:1px dotted #ddd;}
   .field:last-child{border-bottom:none;}
-  .field .lbl{font-weight:700;min-width:130px;font-size:12px;}
-  .field .val{font-size:12px;color:#111;}
-  .sig{display:flex;justify-content:space-between;padding:16px 20px 8px;}
-  .sig-box{text-align:center;width:130px;}
-  .sig-box .line{border-top:1px solid #000;margin-top:30px;padding-top:4px;font-size:11px;font-weight:600;}
+  .field .lbl{font-weight:700;min-width:62px;font-size:8px;}
+  .field .val{font-size:8px;color:#111;}
+  .sig{display:flex;justify-content:space-between;padding:6px 6px 3px;}
+  .sig-box{text-align:center;width:24mm;}
+  .sig-box .line{border-top:1px solid #000;margin-top:12px;padding-top:2px;font-size:7px;font-weight:600;}
   @media print{body{margin:0;}button{display:none!important;}}
 </style></head><body>
 <div class="pass">
@@ -378,7 +380,7 @@ function printVisitorPass(row, companyName) {
 </div>
 <script>window.onload=()=>window.print();</script>
 </body></html>`;
-  const w = window.open("", "_blank", "width=440,height=720");
+  const w = window.open("", "_blank", "width=320,height=480");
   w.document.write(html);
   w.document.close();
 }
