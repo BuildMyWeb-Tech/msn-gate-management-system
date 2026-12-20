@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import api from "../../services/api";
 import Toast from "../../components/Toast";
-import { Building2, RefreshCw, Plus, X, Save, Pencil, Trash2, Search } from "lucide-react";
+import { Building2, RefreshCw, Plus, X, Save, Pencil, Trash2, Search, Eye, EyeOff } from "lucide-react";
 
 const EMPTY = { uid:0, code:"", name:"", shortName:"" };
 
@@ -26,6 +26,7 @@ export default function Designations() {
   const [errors,setErrors]   = useState({});
   const [q,setQ]             = useState("");
   const [tab,setTab]         = useState("Active");
+  const [showPwd,setShowPwd] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -36,8 +37,8 @@ export default function Designations() {
 
   useEffect(()=>{load();},[load]);
 
-  const openAdd  = () => { setForm(EMPTY); setErrors({}); setModal("form"); };
-  const openEdit = row => { setForm({...EMPTY,...row}); setErrors({}); setModal("form"); };
+  const openAdd  = () => { setForm(EMPTY); setErrors({}); setShowPwd(false); setModal("form"); };
+  const openEdit = row => { setForm({...EMPTY,...row}); setErrors({}); setShowPwd(false); setModal("form"); };
   const onChange = e => { setForm(p=>({...p,[e.target.name]:e.target.value})); if(errors[e.target.name])setErrors(p=>({...p,[e.target.name]:""})); };
 
   const onSave = async () => {
@@ -82,7 +83,13 @@ export default function Designations() {
                 <input name="name" className={`form-input ${errors.name?"err":""}`} value={form.name} onChange={onChange} placeholder="e.g. Manager"/>
                 {errors.name&&<div className="form-error">{errors.name}</div>}
               </div>
-              <div className="form-group"><label className="form-label">Password</label><input name="shortName" type="password" className="form-input" value={form.shortName} onChange={onChange} placeholder="Password"/></div>
+              <div className="form-group"><label className="form-label">Password</label><div style={{position:"relative"}}>
+                <input name="shortName" type={showPwd?"text":"password"} className="form-input" style={{paddingRight:40}} value={form.shortName} onChange={onChange} placeholder="Password"/>
+                <button type="button" onClick={()=>setShowPwd(v=>!v)} aria-label={showPwd?"Hide password":"Show password"}
+                  style={{position:"absolute",right:8,top:"50%",transform:"translateY(-50%)",background:"none",border:"none",cursor:"pointer",color:"var(--text3)",display:"flex",padding:4}}>
+                  {showPwd?<EyeOff size={16}/>:<Eye size={16}/>}
+                </button>
+              </div></div>
             </div>
             <div style={{padding:"12px 20px",borderTop:"1px solid var(--border)",display:"flex",gap:8,justifyContent:"flex-end"}}>
               <button className="btn btn-ghost" onClick={()=>setModal(null)}>Cancel</button>

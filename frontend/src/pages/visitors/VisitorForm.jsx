@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useResponsive } from "../../hooks/useResponsive";
 import { useAuth } from "../../context/AuthContext";
+import api from "../../services/api";
 import {
   getVisitorById, getVisitorByMobile, createVisitor, updateVisitor, markVisitorOut
 } from "../../services/visitorService";
@@ -14,6 +15,7 @@ import {
 const ID_TYPES    = ["Aadhar", "PAN", "Others"];
 const VISIT_TYPES = ["Meeting","Guest","Vendor","Contractor","Delivery","Service","Interview","Other"];
 // Company mandatory for these types
+const FREE_TEXT_MEET_TYPES = ["Guest","Other"];
 const COMPANY_REQUIRED_TYPES = ["Meeting","Vendor","Contractor","Delivery"];
 const isValidMobile = v => /^[6-9]\d{9}$/.test(String(v).replace(/\D/g,""));
 
@@ -74,6 +76,15 @@ export default function VisitorForm() {
     );
   }, [isMobile, user?.companyCode, user?.companyId]);
 
+  const [designations, setDesignations] = useState([]);
+  useEffect(() => {
+    api.get("/setup/designations")
+      .then(r => setDesignations((r.data?.data || [])
+        .map(x => ({ uid: Number(x.uid ?? x.Uid ?? 0), name: x.gname ?? x.GName ?? x.name ?? "" }))
+        .filter(x => x.uid > 0 && x.name)))
+      .catch(() => {});
+  }, []);
+
   useEffect(() => {
     if (!isEdit) return;
     getVisitorById(id)
@@ -103,6 +114,15 @@ export default function VisitorForm() {
     if (name === "idType") { setForm(p => ({ ...p, idType:value, idNumber:"" })); return; }
     setForm(p => ({ ...p, [name]:value }));
     if (errors[name]) setErrors(p => ({ ...p, [name]:"" }));
+  };
+
+  const freeTextMeet = FREE_TEXT_MEET_TYPES.includes(form.visitorType);
+  const onChangeType = e => {
+    const value = e.target.value;
+    const wasFree = FREE_TEXT_MEET_TYPES.includes(form.visitorType);
+    const nowFree = FREE_TEXT_MEET_TYPES.includes(value);
+    setForm(p => ({ ...p, visitorType: value, toMeet: wasFree !== nowFree ? "" : p.toMeet }));
+    if (errors.visitorType) setErrors(p => ({ ...p, visitorType: "" }));
   };
 
   const handleMobileSearch = async () => {
@@ -407,23 +427,7 @@ export default function VisitorForm() {
             </div>
           </div>
 
-          {/* Type + Count */}
-          <div className="form-row">
-            <div className="form-group">
-              <label className="form-label">Visitor Type</label>
-              <select name="visitorType" className="form-input" value={form.visitorType} onChange={onChange}>
-                <option value="">— Select Type —</option>
-                {VISIT_TYPES.map(t => <option key={t}>{t}</option>)}
-              </select>
-            </div>
-            <div className="form-group">
-              <label className="form-label">Visitor Count</label>
-              <input name="visitorCount" type="number" className="form-input"
-                value={form.visitorCount} onChange={onChange} min={1}/>
-            </div>
-          </div>
-
-          {/* Company + To Meet */}
+          {/* Company + Visitor Type */}
           <div className="form-row">
             <div className="form-group">
               <label className="form-label">
@@ -439,9 +443,34 @@ export default function VisitorForm() {
               {errors.company && <div className="form-error">{errors.company}</div>}
             </div>
             <div className="form-group">
+              <label className="form-label">Visitor Type</label>
+              <select name="visitorType" className="form-input" value={form.visitorType} onChange={onChangeType}>
+                <option value="">— Select Type —</option>
+                {VISIT_TYPES.map(t => <option key={t}>{t}</option>)}
+              </select>
+            </div>
+          </div>
+
+          {/* Visitor Count + To Meet */}
+          <div className="form-row">
+            <div className="form-group">
+              <label className="form-label">Visitor Count</label>
+              <input name="visitorCount" type="number" className="form-input"
+                value={form.visitorCount} onChange={onChange} min={1}/>
+            </div>
+            <div className="form-group">
               <label className="form-label">To Meet</label>
-              <input name="toMeet" className="form-input" value={form.toMeet}
-                onChange={onChange} placeholder="Person to meet"/>
+              {freeTextMeet ? (
+                <input name="toMeet" className="form-input" value={form.toMeet}
+                  onChange={onChange} placeholder="Person to meet"/>
+              ) : (
+                <select name="toMeet" className="form-input" value={form.toMeet} onChange={onChange}>
+                  <option value="">— Select Designation —</option>
+                  {form.toMeet && !designations.some(d => d.name === form.toMeet) &&
+                    <option value={form.toMeet}>{form.toMeet}</option>}
+                  {designations.map(d => <option key={d.uid} value={d.name}>{d.name}</option>)}
+                </select>
+              )}
             </div>
           </div>
 
