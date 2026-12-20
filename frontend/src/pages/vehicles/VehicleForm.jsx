@@ -56,6 +56,7 @@ export default function VehicleForm() {
       .finally(()=>setLoading(false));
   },[isEdit,id]);
 
+  const errBoxRef = useRef(null);
   const onChange = e => {
     let{name,value}=e.target;
     if(name==="idNumber"){
@@ -63,6 +64,7 @@ export default function VehicleForm() {
       if(form.idType==="PAN")    value=value.replace(/[^A-Za-z0-9]/g,"").toUpperCase().slice(0,10);
       if(form.idType==="Others") value=value.slice(0,25);
     }
+    if(name==="vehicleNo") value=value.replace(/[^A-Za-z0-9]/g,"").toUpperCase().slice(0,10);
     if(name==="idType"){setForm(p=>({...p,idType:value,idNumber:""}));return;}
     setForm(p=>({...p,[name]:value}));
     if(errors[name])setErrors(p=>({...p,[name]:""}));
@@ -112,7 +114,7 @@ export default function VehicleForm() {
 
   const onSave=async()=>{
     const errs=validate();
-    if(Object.keys(errs).length){setErrors(errs); if(errs.photo&&isMobile)setShowPhoto(true); return;}
+    if(Object.keys(errs).length){setErrors(errs); if(errs.photo&&isMobile)setShowPhoto(true); setTimeout(()=>errBoxRef.current?.scrollIntoView({behavior:"smooth",block:"center"}),50); return;}
     setSaving(true);
     try{
       let finalPhotoUrl=form.photoUrl;
@@ -174,7 +176,7 @@ export default function VehicleForm() {
 
   return (
     <div>
-      {showQR&&<QRScanner onScan={text=>{setForm(p=>({...p,vehicleNo:text}));setErrors(p=>({...p,vehicleNo:""}));}} onClose={()=>setShowQR(false)}/>}
+      {showQR&&<QRScanner onScan={text=>{setForm(p=>({...p,vehicleNo:String(text).replace(/[^A-Za-z0-9]/g,"").toUpperCase().slice(0,10)}));setErrors(p=>({...p,vehicleNo:""}));}} onClose={()=>setShowQR(false)}/>}
       {uploading&&(
         <div style={{position:"fixed",inset:0,zIndex:490,display:"flex",alignItems:"center",justifyContent:"center",background:"rgba(0,0,0,0.5)"}}>
           <div style={{background:"var(--surface)",borderRadius:"var(--radius)",padding:28,textAlign:"center",border:"1px solid var(--border)"}}>
@@ -215,7 +217,7 @@ export default function VehicleForm() {
               <label className="form-label">Vehicle No <span className="req">*</span></label>
               <div style={{display:"flex",gap:6}}>
                 <input name="vehicleNo" className={`form-input ${errors.vehicleNo?"err":""}`}
-                  value={form.vehicleNo} onChange={onChange} placeholder="TN01AB1234"
+                  value={form.vehicleNo} onChange={onChange} placeholder="TN01AB1234" maxLength={10}
                   style={{flex:1}}/>
                 {isMobile&&(
                   <button type="button" onClick={()=>setShowQR(true)} title="Scan QR Code" style={{width:42,height:42,flexShrink:0,background:"var(--surface2)",border:`1px solid ${errors.vehicleNo?"var(--red)":"var(--border)"}`,borderRadius:"var(--radius-sm)",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",color:"var(--accent)"}}>
@@ -305,7 +307,13 @@ export default function VehicleForm() {
         )}
       </div>
 
-      <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:16}}>
+      {Object.values(errors).some(Boolean)&&(
+        <div ref={errBoxRef} role="alert" style={{marginTop:16,padding:"10px 12px",borderRadius:"var(--radius-sm)",border:"1px solid var(--red)",background:"rgba(239,68,68,0.1)",color:"var(--red)",fontSize:13}}>
+          {[...new Set(Object.values(errors).filter(Boolean))].map(m=><div key={m}>• {m}</div>)}
+        </div>
+      )}
+
+      <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:Object.values(errors).some(Boolean)?8:16}}>
         <button className="btn btn-primary" onClick={onSave} disabled={saving||uploading}>
           {saving?uploading?<><Upload size={15}/> Uploading...</>:<><span className="spin-sm"/> Saving...</>:<><Save size={15}/>{isEdit?"Save Changes":"Register Vehicle"}</>}
         </button>

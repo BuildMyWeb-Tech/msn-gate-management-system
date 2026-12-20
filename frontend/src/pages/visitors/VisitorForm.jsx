@@ -16,7 +16,6 @@ const ID_TYPES    = ["Aadhar", "PAN", "Others"];
 const VISIT_TYPES = ["Meeting","Guest","Vendor","Contractor","Delivery","Service","Interview","Other"];
 // Company mandatory for these types
 const FREE_TEXT_MEET_TYPES = ["Guest","Other"];
-const COMPANY_REQUIRED_TYPES = ["Meeting","Vendor","Contractor","Delivery"];
 const isValidMobile = v => /^[6-9]\d{9}$/.test(String(v).replace(/\D/g,""));
 
 function validateIdProof(t, n) {
@@ -111,11 +110,13 @@ export default function VisitorForm() {
       if (form.idType === "Others")          value = value.slice(0,25);
       if (form.idType === "Driving License") value = value.replace(/[^A-Za-z0-9-]/g,"").toUpperCase().slice(0,20);
     }
+    if (name === "vehicleNo") value = value.replace(/[^A-Za-z0-9]/g,"").toUpperCase().slice(0,10);
     if (name === "idType") { setForm(p => ({ ...p, idType:value, idNumber:"" })); return; }
     setForm(p => ({ ...p, [name]:value }));
     if (errors[name]) setErrors(p => ({ ...p, [name]:"" }));
   };
 
+  const errBoxRef = useRef(null);
   const freeTextMeet = FREE_TEXT_MEET_TYPES.includes(form.visitorType);
   const onChangeType = e => {
     const value = e.target.value;
@@ -186,9 +187,12 @@ export default function VisitorForm() {
     else if (!isValidMobile(form.mobile)) e.mobile = "Enter valid 10-digit mobile";
     const idErr = validateIdProof(form.idType, form.idNumber);
     if (idErr) { setIdAlert(idErr); return null; }
-    // Company mandatory for Meeting/Vendor/Contractor/Delivery
-    if (COMPANY_REQUIRED_TYPES.includes(form.visitorType) && !form.company.trim()) {
-      e.company = `Company is required for ${form.visitorType}`;
+    // Company optional only for Guest/Other
+    if (!FREE_TEXT_MEET_TYPES.includes(form.visitorType) && !form.company.trim()) {
+      e.company = "Company is required";
+    }
+    if (!form.toMeet.trim()) {
+      e.toMeet = FREE_TEXT_MEET_TYPES.includes(form.visitorType) ? "To Meet is required" : "Select who to meet";
     }
     // Photo required: either new base64 captured or existing Cloudinary URL
     if (!form.photo && !form.photoUrl) e.photo = "Photo is required";
@@ -202,6 +206,7 @@ export default function VisitorForm() {
     if (Object.keys(errs).length) {
       setErrors(errs);
       if (errs.photo && isMobile) setShowPhoto(true);
+      setTimeout(() => errBoxRef.current?.scrollIntoView({ behavior:"smooth", block:"center" }), 50);
       return;
     }
     setSaving(true);
@@ -432,9 +437,7 @@ export default function VisitorForm() {
             <div className="form-group">
               <label className="form-label">
                 Company
-                {COMPANY_REQUIRED_TYPES.includes(form.visitorType) && (
-                  <span className="req"> *</span>
-                )}
+                {!freeTextMeet && <span className="req"> *</span>}
               </label>
               <input name="company"
                 className={`form-input ${errors.company?"err":""}`}
@@ -459,12 +462,12 @@ export default function VisitorForm() {
                 value={form.visitorCount} onChange={onChange} min={1}/>
             </div>
             <div className="form-group">
-              <label className="form-label">To Meet</label>
+              <label className="form-label">To Meet <span className="req">*</span></label>
               {freeTextMeet ? (
-                <input name="toMeet" className="form-input" value={form.toMeet}
+                <input name="toMeet" className={`form-input ${errors.toMeet?"err":""}`} value={form.toMeet}
                   onChange={onChange} placeholder="Person to meet"/>
               ) : (
-                <select name="toMeet" className="form-input" value={form.toMeet} onChange={onChange}>
+                <select name="toMeet" className={`form-input ${errors.toMeet?"err":""}`} value={form.toMeet} onChange={onChange}>
                   <option value="">— Select Designation —</option>
                   {form.toMeet && !designations.some(d => d.name === form.toMeet) &&
                     <option value={form.toMeet}>{form.toMeet}</option>}
@@ -479,7 +482,7 @@ export default function VisitorForm() {
             <div className="form-group">
               <label className="form-label">Vehicle No</label>
               <input name="vehicleNo" className="form-input" value={form.vehicleNo}
-                onChange={onChange} placeholder="TN01AB1234"/>
+                onChange={onChange} placeholder="TN01AB1234" maxLength={10}/>
             </div>
             <div className="form-group">
               <label className="form-label">Notes</label>
@@ -501,8 +504,15 @@ export default function VisitorForm() {
         )}
       </div>
 
+      {Object.values(errors).some(Boolean) && (
+        <div ref={errBoxRef} role="alert" style={{ marginTop:16, padding:"10px 12px", borderRadius:"var(--radius-sm)",
+          border:"1px solid var(--red)", background:"rgba(239,68,68,0.1)", color:"var(--red)", fontSize:13 }}>
+          {[...new Set(Object.values(errors).filter(Boolean))].map(m => <div key={m}>• {m}</div>)}
+        </div>
+      )}
+
       {/* Action buttons */}
-      <div style={{ display:"flex", gap:8, flexWrap:"wrap", marginTop:16 }}>
+      <div style={{ display:"flex", gap:8, flexWrap:"wrap", marginTop:Object.values(errors).some(Boolean) ? 8 : 16 }}>
         <button className="btn btn-primary" onClick={onSave} disabled={saving || uploading}>
           {saving
             ? uploading
