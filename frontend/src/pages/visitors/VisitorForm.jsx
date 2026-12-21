@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useResponsive } from "../../hooks/useResponsive";
 import { useAuth } from "../../context/AuthContext";
 import api from "../../services/api";
+import { ID_TYPES, sanitizeIdNumber, idNumberRequired, validateIdLength } from "../../utils/idProof";
 import {
   getVisitorById, getVisitorByMobile, createVisitor, updateVisitor, markVisitorOut
 } from "../../services/visitorService";
@@ -12,19 +13,10 @@ import {
   ArrowLeft, Camera, LogOut, Save, UserCheck, Search, X, Upload
 } from "lucide-react";
 
-const ID_TYPES    = ["Aadhar", "PAN", "Others"];
 const VISIT_TYPES = ["Meeting","Guest","Vendor","Contractor","Delivery","Service","Interview","Other"];
 // Company mandatory for these types
 const FREE_TEXT_MEET_TYPES = ["Guest","Other"];
 const isValidMobile = v => /^[6-9]\d{9}$/.test(String(v).replace(/\D/g,""));
-
-function validateIdProof(t, n) {
-  if (!t || !n) return null;
-  if (t==="Aadhar" && !/^\d{12}$/.test(n))        return "Aadhar must be exactly 12 digits";
-  if (t==="PAN"    && !/^[A-Z0-9]{10}$/i.test(n)) return "PAN must be exactly 10 alphanumeric characters";
-  if (t==="Others" && n.length > 25)               return "ID number must be max 25 characters";
-  return null;
-}
 
 const EMPTY = {
   name:"", mobile:"", visitorType:"", idType:"", idNumber:"",
@@ -104,12 +96,7 @@ export default function VisitorForm() {
 
   const onChange = e => {
     let { name, value } = e.target;
-    if (name === "idNumber") {
-      if (form.idType === "Aadhar")          value = value.replace(/\D/g,"").slice(0,12);
-      if (form.idType === "PAN")             value = value.replace(/[^A-Za-z0-9]/g,"").toUpperCase().slice(0,10);
-      if (form.idType === "Others")          value = value.slice(0,25);
-      if (form.idType === "Driving License") value = value.replace(/[^A-Za-z0-9-]/g,"").toUpperCase().slice(0,20);
-    }
+    if (name === "idNumber") value = sanitizeIdNumber(form.idType, value);
     if (name === "vehicleNo") value = value.replace(/[^A-Za-z0-9]/g,"").toUpperCase().slice(0,10);
     if (name === "idType") { setForm(p => ({ ...p, idType:value, idNumber:"" })); return; }
     setForm(p => ({ ...p, [name]:value }));
@@ -185,18 +172,20 @@ export default function VisitorForm() {
     if (!form.name.trim())   e.name   = "Name is required";
     if (!form.mobile.trim()) e.mobile = "Mobile is required";
     else if (!isValidMobile(form.mobile)) e.mobile = "Enter valid 10-digit mobile";
-    const idErr = validateIdProof(form.idType, form.idNumber);
-    if (idErr) { setIdAlert(idErr); return null; }
-    // Company optional only for Guest/Other
-    if (!FREE_TEXT_MEET_TYPES.includes(form.visitorType) && !form.company.trim()) {
-      e.company = "Company is required";
-    }
+    if (!form.idType) e.idType = "ID type is required";
+    else if (idNumberRequired(form.idType) && !form.idNumber.trim()) e.idNumber = `${form.idType === "Aadhar" ? "Aadhar" : form.idType} number is required`;
+    if (!form.company.trim()) e.company = "Company is required";
+    if (!form.visitorType) e.visitorType = "Visitor type is required";
+    if (!(Number(form.visitorCount) > 0)) e.visitorCount = "Visitor count must be greater than 0";
     if (!form.toMeet.trim()) {
       e.toMeet = FREE_TEXT_MEET_TYPES.includes(form.visitorType) ? "To Meet is required" : "Select who to meet";
     }
-    // Photo required: either new base64 captured or existing Cloudinary URL
     if (!form.photo && !form.photoUrl) e.photo = "Photo is required";
     if (!isMobile && gates.length > 0 && !form.gateUid) e.gateUid = "Please select a gate";
+    if (Object.keys(e).length === 0) {
+      const idErr = validateIdLength(form.idType, form.idNumber);
+      if (idErr) { setIdAlert(idErr); return null; }
+    }
     return e;
   };
 
@@ -411,23 +400,23 @@ export default function VisitorForm() {
           {/* ID Type + Number */}
           <div className="form-row">
             <div className="form-group">
-              <label className="form-label">ID Type</label>
-              <select name="idType" className="form-input" value={form.idType} onChange={onChange}>
+              <label className="form-label">ID Type <span className="req">*</span></label>
+              <select name="idType" className={`form-input ${errors.idType?"err":""}`} value={form.idType} onChange={onChange}>
                 <option value="">— Select ID —</option>
                 {ID_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
               </select>
             </div>
             <div className="form-group">
               <label className="form-label">
-                ID Number
+                ID Number {idNumberRequired(form.idType) && <span className="req">*</span>}
                 {form.idType && <span style={{ fontSize:10, color:"var(--text3)", marginLeft:6 }}>
-                  {form.idType==="Aadhar"?"(12 digits)":form.idType==="PAN"?"(10 chars)":"(max 25)"}
+                  {form.idType==="Aadhar"?"(12 digits)":form.idType==="PAN"?"(10 chars)":form.idType==="Driving License"?"(15-16 chars)":"(optional, max 25)"}
                 </span>}
               </label>
-              <input name="idNumber" className="form-input"
+              <input name="idNumber" className={`form-input ${errors.idNumber?"err":""}`}
                 value={form.idNumber} onChange={onChange}
                 inputMode={form.idType==="Aadhar"?"numeric":"text"}
-                placeholder={!form.idType?"Select ID type first":form.idType==="Aadhar"?"12 digits":form.idType==="PAN"?"ABCDE1234F":form.idType==="Driving License"?"e.g. TN0120110012345":"ID number"}
+                placeholder={!form.idType?"Select ID type first":form.idType==="Aadhar"?"12 digits":form.idType==="PAN"?"ABCDE1234F":form.idType==="Driving License"?"e.g. TN0120110012345":"ID number (optional)"}
                 disabled={!form.idType}/>
             </div>
           </div>
@@ -437,7 +426,7 @@ export default function VisitorForm() {
             <div className="form-group">
               <label className="form-label">
                 Company
-                {!freeTextMeet && <span className="req"> *</span>}
+                <span className="req"> *</span>
               </label>
               <input name="company"
                 className={`form-input ${errors.company?"err":""}`}
@@ -446,8 +435,8 @@ export default function VisitorForm() {
               {errors.company && <div className="form-error">{errors.company}</div>}
             </div>
             <div className="form-group">
-              <label className="form-label">Visitor Type</label>
-              <select name="visitorType" className="form-input" value={form.visitorType} onChange={onChangeType}>
+              <label className="form-label">Visitor Type <span className="req">*</span></label>
+              <select name="visitorType" className={`form-input ${errors.visitorType?"err":""}`} value={form.visitorType} onChange={onChangeType}>
                 <option value="">— Select Type —</option>
                 {VISIT_TYPES.map(t => <option key={t}>{t}</option>)}
               </select>
@@ -457,9 +446,9 @@ export default function VisitorForm() {
           {/* Visitor Count + To Meet */}
           <div className="form-row">
             <div className="form-group">
-              <label className="form-label">Visitor Count</label>
-              <input name="visitorCount" type="number" className="form-input"
-                value={form.visitorCount} onChange={onChange} min={1}/>
+              <label className="form-label">Visitor Count <span className="req">*</span></label>
+              <input name="visitorCount" type="number" className={`form-input ${errors.visitorCount?"err":""}`}
+                value={form.visitorCount} onChange={onChange} min={1} inputMode="numeric"/>
             </div>
             <div className="form-group">
               <label className="form-label">To Meet <span className="req">*</span></label>

@@ -5,10 +5,12 @@ import { useAuth } from "../../context/AuthContext";
 import { getVehicleById, createVehicle, updateVehicle, markVehicleOut } from "../../services/vehicleService";
 import { uploadVehiclePhoto } from "../../services/photoService";
 import Toast from "../../components/Toast";
+import api from "../../services/api";
+import { ID_TYPES, sanitizeIdNumber, validateIdLength } from "../../utils/idProof";
 import QRScanner from "../../components/QRScanner";
 import { ArrowLeft, Camera, LogOut, Save, Car, ChevronUp, X, Upload, QrCode } from "lucide-react";
 
-const ID_TYPES    = ["Aadhar","PAN","Driving License","Others"];
+const FREE_TEXT_MEET_TYPES = ["Guest","Other"];
 const VISIT_TYPES = ["Delivery","Pickup","Service","Vendor","Meeting","Contractor","Other"];
 const isValidMobile = v => /^[6-9]\d{9}$/.test(String(v).replace(/\D/g,""));
 
@@ -56,14 +58,26 @@ export default function VehicleForm() {
       .finally(()=>setLoading(false));
   },[isEdit,id]);
 
+  const [designations,setDesignations] = useState([]);
+  useEffect(()=>{
+    api.get("/setup/designations")
+      .then(r=>setDesignations((r.data?.data||[])
+        .map(x=>({uid:Number(x.uid??x.Uid??0),name:x.gname??x.GName??x.name??""}))
+        .filter(x=>x.uid>0&&x.name)))
+      .catch(()=>{});
+  },[]);
+  const freeTextMeet = FREE_TEXT_MEET_TYPES.includes(form.visitType);
+  const onChangeType = e => {
+    const value=e.target.value;
+    const wasFree=FREE_TEXT_MEET_TYPES.includes(form.visitType);
+    const nowFree=FREE_TEXT_MEET_TYPES.includes(value);
+    setForm(p=>({...p,visitType:value,toMeet:wasFree!==nowFree?"":p.toMeet}));
+    if(errors.visitType)setErrors(p=>({...p,visitType:""}));
+  };
   const errBoxRef = useRef(null);
   const onChange = e => {
     let{name,value}=e.target;
-    if(name==="idNumber"){
-      if(form.idType==="Aadhar") value=value.replace(/\D/g,"").slice(0,12);
-      if(form.idType==="PAN")    value=value.replace(/[^A-Za-z0-9]/g,"").toUpperCase().slice(0,10);
-      if(form.idType==="Others") value=value.slice(0,25);
-    }
+    if(name==="idNumber") value=sanitizeIdNumber(form.idType,value);
     if(name==="vehicleNo") value=value.replace(/[^A-Za-z0-9]/g,"").toUpperCase().slice(0,10);
     if(name==="idType"){setForm(p=>({...p,idType:value,idNumber:""}));return;}
     setForm(p=>({...p,[name]:value}));
@@ -107,6 +121,13 @@ export default function VehicleForm() {
     if(!form.vehicleNo.trim()) e.vehicleNo="Vehicle number is required";
     if(!form.mobile.trim())    e.mobile="Mobile is required";
     else if(!isValidMobile(form.mobile)) e.mobile="Enter valid 10-digit mobile";
+    if(!form.idType) e.idType="ID type is required";
+    else if(!form.idNumber.trim()) e.idNumber="ID number is required";
+    else { const idErr=validateIdLength(form.idType,form.idNumber); if(idErr) e.idNumber=idErr; }
+    if(!form.name.trim())    e.name="Driver name is required";
+    if(!form.visitType)      e.visitType="Visit type is required";
+    if(!form.company.trim()) e.company="Company is required";
+    if(!form.toMeet.trim())  e.toMeet=freeTextMeet?"To Meet is required":"Select who to meet";
     if(!form.photo&&!form.photoUrl) e.photo="Photo is required";
     if(!isMobile&&gates.length>0&&!form.gateUid) e.gateUid="Please select a gate";
     return e;
@@ -237,26 +258,26 @@ export default function VehicleForm() {
 
           <div className="form-row">
             <div className="form-group">
-              <label className="form-label">ID Type</label>
-              <select name="idType" className="form-input" value={form.idType} onChange={onChange}>
+              <label className="form-label">ID Type <span className="req">*</span></label>
+              <select name="idType" className={`form-input ${errors.idType?"err":""}`} value={form.idType} onChange={onChange}>
                 <option value="">— Select ID —</option>
                 {ID_TYPES.map(t=><option key={t} value={t}>{t}</option>)}
               </select>
             </div>
             <div className="form-group">
-              <label className="form-label">ID Number</label>
-              <input name="idNumber" className="form-input" value={form.idNumber} onChange={onChange} disabled={!form.idType} placeholder={!form.idType?"Select ID type first":form.idType==="Aadhar"?"12 digits":"ID number"}/>
+              <label className="form-label">ID Number <span className="req">*</span></label>
+              <input name="idNumber" className={`form-input ${errors.idNumber?"err":""}`} value={form.idNumber} onChange={onChange} disabled={!form.idType} placeholder={!form.idType?"Select ID type first":form.idType==="Aadhar"?"12 digits":"ID number"}/>
             </div>
           </div>
 
           <div className="form-row">
             <div className="form-group">
-              <label className="form-label">Driver Name</label>
-              <input name="name" className="form-input" value={form.name} onChange={onChange} placeholder="Driver name"/>
+              <label className="form-label">Driver Name <span className="req">*</span></label>
+              <input name="name" className={`form-input ${errors.name?"err":""}`} value={form.name} onChange={onChange} placeholder="Driver name"/>
             </div>
             <div className="form-group">
-              <label className="form-label">Visit Type</label>
-              <select name="visitType" className="form-input" value={form.visitType} onChange={onChange}>
+              <label className="form-label">Visit Type <span className="req">*</span></label>
+              <select name="visitType" className={`form-input ${errors.visitType?"err":""}`} value={form.visitType} onChange={onChangeType}>
                 <option value="">— Select —</option>
                 {VISIT_TYPES.map(t=><option key={t}>{t}</option>)}
               </select>
@@ -265,12 +286,20 @@ export default function VehicleForm() {
 
           <div className="form-row">
             <div className="form-group">
-              <label className="form-label">Company</label>
-              <input name="company" className="form-input" value={form.company} onChange={onChange} placeholder="Company name"/>
+              <label className="form-label">Company <span className="req">*</span></label>
+              <input name="company" className={`form-input ${errors.company?"err":""}`} value={form.company} onChange={onChange} placeholder="Company name"/>
             </div>
             <div className="form-group">
-              <label className="form-label">To Meet</label>
-              <input name="toMeet" className="form-input" value={form.toMeet} onChange={onChange} placeholder="Person to meet"/>
+              <label className="form-label">To Meet <span className="req">*</span></label>
+              {freeTextMeet?(
+                <input name="toMeet" className={`form-input ${errors.toMeet?"err":""}`} value={form.toMeet} onChange={onChange} placeholder="Person to meet"/>
+              ):(
+                <select name="toMeet" className={`form-input ${errors.toMeet?"err":""}`} value={form.toMeet} onChange={onChange}>
+                  <option value="">— Select Designation —</option>
+                  {form.toMeet&&!designations.some(d=>d.name===form.toMeet)&&<option value={form.toMeet}>{form.toMeet}</option>}
+                  {designations.map(d=><option key={d.uid} value={d.name}>{d.name}</option>)}
+                </select>
+              )}
             </div>
           </div>
 
