@@ -164,6 +164,8 @@ const inputStyle = {
   transition: "border-color .15s",
 };
 
+const SAVED_COMPANY_KEY = "gms-company";
+
 export default function Login() {
   const navigate = useNavigate();
   const { login, isAuthenticated } = useAuth();
@@ -208,7 +210,19 @@ export default function Login() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const param  = params.get("company");
-    if (!param) { setShowCompanySearch(true); return; }
+    if (!param) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(SAVED_COMPANY_KEY) || "null");
+        if (saved?.companyCode) {
+          setForm(p => ({ ...p, companyCode: saved.companyCode, companyId: saved.companyId || 0 }));
+          setCompanyName(saved.label || saved.companyCode);
+          setCompanyResolved(true);
+          return;
+        }
+      } catch {}
+      setShowCompanySearch(true);
+      return;
+    }
     const match = COMPANIES.find(c =>
       c.label.toLowerCase() === param.toLowerCase() || c.companyCode === param
     );
@@ -222,6 +236,7 @@ export default function Login() {
   }, []);
 
   const handleSelectCompany = (company) => {
+    try { localStorage.setItem(SAVED_COMPANY_KEY, JSON.stringify(company)); } catch {}
     setForm(p => ({ ...p, companyCode: company.companyCode, companyId: company.companyId || 0 }));
     setCompanyName(company.label);
     setCompanyResolved(true);
@@ -395,6 +410,11 @@ export default function Login() {
               <Building2 size={13} />
               {companyName}
             </span>
+            <button type="button"
+              onClick={() => { try { localStorage.removeItem(SAVED_COMPANY_KEY); } catch {} setCompanyResolved(false); setGates([]); setShowCompanySearch(true); }}
+              style={{ marginLeft: 10, background: "none", border: "none", color: "#888", fontSize: 12, textDecoration: "underline", cursor: "pointer" }}>
+              Change
+            </button>
           </div>
 
           {/* Mobile role selector */}
