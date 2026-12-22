@@ -334,8 +334,9 @@ function printVisitorPass(row, companyName) {
 <style>
   *{margin:0;padding:0;box-sizing:border-box;}
   body{font-family:Arial,sans-serif;background:#fff;color:#000;}
-  @page{size:58mm 75mm;margin:0;}
+  @page{margin:0;}
   html,body{width:100%;margin:0;padding:0;}
+  body{padding:1mm 0;}
   .pass{width:100%;margin:0;border:1px solid #000;font-size:9px;}
   .hdr{padding:4px 6px;text-align:center;border-bottom:2px solid #000;}
   .hdr h2{font-size:12px;font-weight:700;}
